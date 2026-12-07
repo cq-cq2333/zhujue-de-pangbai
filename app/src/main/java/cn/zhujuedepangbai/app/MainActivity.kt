@@ -83,16 +83,20 @@ import kotlinx.coroutines.delay
 
 class MainActivity : ComponentActivity() {
     private var appliedTheme: AppTheme? = null
+    private var appliedNight: Boolean? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         ChapterQueue.configure(applicationContext)
-        val theme = StyleSettings(this).defaultPreset().theme
+        val styleSettings = StyleSettings(this)
+        val theme = styleSettings.defaultPreset().theme
+        val night = styleSettings.night()
         appliedTheme = theme
+        appliedNight = night
         WindowCompat.getInsetsController(window, window.decorView).apply {
-            isAppearanceLightStatusBars = !theme.palette().dark
-            isAppearanceLightNavigationBars = !theme.palette().dark
+            isAppearanceLightStatusBars = !theme.palette(night).dark
+            isAppearanceLightNavigationBars = !theme.palette(night).dark
         }
         val fixtures = intent.getBooleanExtra("fixtures", false)
         if (!fixtures) {
@@ -108,16 +112,18 @@ class MainActivity : ComponentActivity() {
                 getSharedPreferences(OnboardingActivity.PREFS, MODE_PRIVATE)
                     .edit().putBoolean(OnboardingActivity.KEY_DONE, true).apply()
             }
-            setContent { ProvideNarratorTheme(theme) { NarratorApp(chapters) } }
+            setContent { ProvideNarratorTheme(theme, night) { NarratorApp(chapters) } }
             return
         }
-        setContent { ProvideNarratorTheme(theme) { NarratorApp(StoryLibrary(this).load()) } }
+        setContent { ProvideNarratorTheme(theme, night) { NarratorApp(StoryLibrary(this).load()) } }
     }
 
     override fun onResume() {
         super.onResume()
-        val applied = appliedTheme
-        if (applied != null && applied != StyleSettings(this).defaultPreset().theme) {
+        val settings = StyleSettings(this)
+        val themeChanged = appliedTheme != null && appliedTheme != settings.defaultPreset().theme
+        val nightChanged = appliedNight != null && appliedNight != settings.night()
+        if (themeChanged || nightChanged) {
             recreate()
         }
     }
@@ -783,6 +789,7 @@ private fun EntryButton(text: String, filled: Boolean, onClick: () -> Unit) {
         )
     }
 }
+
 
 
 

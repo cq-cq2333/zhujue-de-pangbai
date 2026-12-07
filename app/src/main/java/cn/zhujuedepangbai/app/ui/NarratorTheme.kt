@@ -1,4 +1,4 @@
-package cn.zhujuedepangbai.app.ui
+﻿package cn.zhujuedepangbai.app.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -171,7 +171,115 @@ val VoyeurPalette = NarratorPalette(
     dark = false,
 )
 
-fun AppTheme.palette(): NarratorPalette = when (this) {
+/** 深夜变体：默认日间，用户可在设置里切到深夜。 */
+val PaperNightPalette = NarratorPalette(
+    paper = Color(0xFF0F1713),
+    surface = Color(0xFF17221C),
+    ink = Color(0xFFEDE7D6),
+    secondary = Color(0xFFA9B8A8),
+    muted = Color(0xFF83947F),
+    rule = Color(0xFF2B3B31),
+    accent = Color(0xFFC9A45A),
+    accentSoft = Color(0xFF2E2718),
+    indigo = Color(0xFF7FA9A2),
+    indigoSoft = Color(0xFF162A27),
+    node = NodeStyle.DIAMOND,
+    dark = true,
+)
+
+val XuanhuanNightPalette = PaperNightPalette
+
+val CthulhuNightPalette = NarratorPalette(
+    paper = Color(0xFF070C0C),
+    surface = Color(0xFF0E1514),
+    ink = Color(0xFFDCE6DF),
+    secondary = Color(0xFF9AAFA7),
+    muted = Color(0xFF71847D),
+    rule = Color(0xFF1D2B28),
+    accent = Color(0xFFA6C24A),
+    accentSoft = Color(0xFF1C2712),
+    indigo = Color(0xFF5D8F8B),
+    indigoSoft = Color(0xFF10211F),
+    node = NodeStyle.SPIRAL,
+    dark = true,
+)
+
+val UrbanNightPalette = NarratorPalette(
+    paper = Color(0xFF080D16),
+    surface = Color(0xFF101827),
+    ink = Color(0xFFE8EFF9),
+    secondary = Color(0xFFA2B2C9),
+    muted = Color(0xFF71819A),
+    rule = Color(0xFF1D2A40),
+    accent = Color(0xFF3BD4FF),
+    accentSoft = Color(0xFF0C2630),
+    indigo = Color(0xFFC05CFF),
+    indigoSoft = Color(0xFF241232),
+    node = NodeStyle.BOLT,
+    dark = true,
+)
+
+val MemoirNightPalette = NarratorPalette(
+    paper = Color(0xFF171310),
+    surface = Color(0xFF211B15),
+    ink = Color(0xFFE9DECB),
+    secondary = Color(0xFFB5A48C),
+    muted = Color(0xFF8C7B66),
+    rule = Color(0xFF2E2820),
+    accent = Color(0xFFD0A45C),
+    accentSoft = Color(0xFF2A2116),
+    indigo = Color(0xFF8FA1AA),
+    indigoSoft = Color(0xFF1A2428),
+    node = NodeStyle.STAR,
+    dark = true,
+)
+
+val FavoriteNightPalette = NarratorPalette(
+    paper = Color(0xFF1B1218),
+    surface = Color(0xFF241820),
+    ink = Color(0xFFF3E4EA),
+    secondary = Color(0xFFC3A3B0),
+    muted = Color(0xFF937987),
+    rule = Color(0xFF33232B),
+    accent = Color(0xFFF07BA4),
+    accentSoft = Color(0xFF2C1A22),
+    indigo = Color(0xFFB49BE0),
+    indigoSoft = Color(0xFF241A33),
+    node = NodeStyle.SPARK,
+    dark = true,
+)
+
+val RatNightPalette = NarratorPalette(
+    paper = Color(0xFF15130F),
+    surface = Color(0xFF1E1B16),
+    ink = Color(0xFFE3DCCF),
+    secondary = Color(0xFFB3A993),
+    muted = Color(0xFF877C69),
+    rule = Color(0xFF2C2821),
+    accent = Color(0xFFC0A06A),
+    accentSoft = Color(0xFF262017),
+    indigo = Color(0xFF8C9A90),
+    indigoSoft = Color(0xFF1B2420),
+    node = NodeStyle.SEED,
+    dark = true,
+)
+
+val VoyeurNightPalette = NarratorPalette(
+    paper = Color(0xFF0A0A0B),
+    surface = Color(0xFF141416),
+    ink = Color(0xFFEDE6DA),
+    secondary = Color(0xFFA79D90),
+    muted = Color(0xFF7C7368),
+    rule = Color(0xFF2C2C30),
+    accent = Color(0xFFD9481F),
+    accentSoft = Color(0xFF2A1612),
+    indigo = Color(0xFF8FA6B2),
+    indigoSoft = Color(0xFF1B2429),
+    node = NodeStyle.EYE,
+    dark = true,
+)
+
+fun AppTheme.palette(night: Boolean = false): NarratorPalette = if (night) nightPalette() else when (this) {
     AppTheme.PAPER -> PaperPalette
     AppTheme.XUANHUAN -> XuanhuanPalette
     AppTheme.CTHULHU -> CthulhuPalette
@@ -182,6 +290,17 @@ fun AppTheme.palette(): NarratorPalette = when (this) {
     AppTheme.VOYEUR -> VoyeurPalette
 }
 
+private fun AppTheme.nightPalette(): NarratorPalette = when (this) {
+    AppTheme.PAPER -> PaperNightPalette
+    AppTheme.XUANHUAN -> XuanhuanNightPalette
+    AppTheme.CTHULHU -> CthulhuNightPalette
+    AppTheme.URBAN -> UrbanNightPalette
+    AppTheme.MEMOIR -> MemoirNightPalette
+    AppTheme.FAVORITE -> FavoriteNightPalette
+    AppTheme.RAT -> RatNightPalette
+    AppTheme.VOYEUR -> VoyeurNightPalette
+}
+
 val LocalNarratorPalette = staticCompositionLocalOf { PaperPalette }
 
 object NarratorColors {
@@ -190,6 +309,7 @@ object NarratorColors {
 }
 
 @Composable
-fun ProvideNarratorTheme(theme: AppTheme, content: @Composable () -> Unit) {
-    CompositionLocalProvider(LocalNarratorPalette provides theme.palette(), content = content)
+fun ProvideNarratorTheme(theme: AppTheme, night: Boolean = false, content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalNarratorPalette provides theme.palette(night), content = content)
 }
+

@@ -1,4 +1,4 @@
-package cn.zhujuedepangbai.app
+﻿package cn.zhujuedepangbai.app
 
 import cn.zhujuedepangbai.app.ui.AppTheme
 import cn.zhujuedepangbai.app.ui.palette
@@ -77,6 +77,7 @@ class StylePresetTest {
         assertEquals("cthulhu", StylePresets.byId("cthulhu").id)
     }
 }
+
 
 
 

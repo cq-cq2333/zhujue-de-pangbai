@@ -1,4 +1,4 @@
-package cn.zhujuedepangbai.app
+﻿package cn.zhujuedepangbai.app
 
 import android.content.Context
 
@@ -13,6 +13,13 @@ class StyleSettings(context: Context) {
     fun setDefaultPreset(id: String) {
         val valid = StylePresets.byId(id).id
         prefs.edit().putString(KEY_DEFAULT, valid).apply()
+    }
+
+    /** 外观：默认日间；深夜使用各主题的深色变体。 */
+    fun night(): Boolean = prefs.getBoolean(KEY_NIGHT, false)
+
+    fun setNight(value: Boolean) {
+        prefs.edit().putBoolean(KEY_NIGHT, value).apply()
     }
 
     fun protagonist(): String = prefs.getString(KEY_PROTAGONIST, "") ?: ""
@@ -31,5 +38,7 @@ class StyleSettings(context: Context) {
         const val KEY_DEFAULT = "default_preset"
         const val KEY_PROTAGONIST = "protagonist"
         const val KEY_PERSON = "person"
+        const val KEY_NIGHT = "night"
     }
 }
+

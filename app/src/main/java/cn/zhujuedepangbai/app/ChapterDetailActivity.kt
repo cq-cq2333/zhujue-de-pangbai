@@ -1,4 +1,4 @@
-﻿package cn.zhujuedepangbai.app
+package cn.zhujuedepangbai.app
 
 import android.content.Context
 import android.content.Intent
@@ -85,13 +85,15 @@ class ChapterDetailActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val theme = StyleSettings(this).defaultPreset().theme
+        val styleSettings = StyleSettings(this)
+        val theme = styleSettings.defaultPreset().theme
+        val night = styleSettings.night()
         WindowCompat.getInsetsController(window, window.decorView).apply {
-            isAppearanceLightStatusBars = !theme.palette().dark
-            isAppearanceLightNavigationBars = !theme.palette().dark
+            isAppearanceLightStatusBars = !theme.palette(night).dark
+            isAppearanceLightNavigationBars = !theme.palette(night).dark
         }
         setContent {
-            ProvideNarratorTheme(theme) {
+            ProvideNarratorTheme(theme, night) {
                 DetailScreen(
                     title = intent.getStringExtra(EXTRA_TITLE).orEmpty(),
                     body = intent.getStringExtra(EXTRA_BODY).orEmpty(),
@@ -390,6 +392,7 @@ private fun formatTime(millis: Long): String =
     Instant.ofEpochMilli(millis)
         .atZone(ZoneId.systemDefault())
         .format(DateTimeFormatter.ofPattern("M月d日 HH:mm"))
+
 
 
 

@@ -81,6 +81,10 @@
     <string name="recording_delete_audio">删除原音</string>
     <string name="settings_title">设置</string>
     <string name="settings_base_url">Base URL</string>
+    <string name="settings_appearance">外观</string>
+    <string name="settings_day">日间</string>
+    <string name="settings_night">深夜</string>
+    <string name="settings_appearance_note">首页与章节详情跟随；深夜使用各主题的深色变体。</string>
     <string name="settings_provider">服务商</string>
     <string name="settings_provider_hint">选服务商后只需填 API Key；自定义可填局域网端点。</string>
     <string name="settings_api_key">API Key</string>
@@ -140,4 +144,5 @@
     <string name="speaker_bound">已绑定</string>
     <string name="speaker_unbound">未绑定</string>
 </resources>
+
 

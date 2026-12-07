@@ -1,4 +1,4 @@
-package cn.zhujuedepangbai.app
+﻿package cn.zhujuedepangbai.app
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -93,6 +93,7 @@ private fun SettingsScreen(fromOnboarding: Boolean = false) {
     var expandedPreset by remember { mutableStateOf("") }
     var protagonist by remember { mutableStateOf(styleSettings.protagonist()) }
     var person by remember { mutableStateOf(styleSettings.person()) }
+    var night by remember { mutableStateOf(styleSettings.night()) }
 
     Box(
         modifier = Modifier
@@ -120,6 +121,43 @@ private fun SettingsScreen(fromOnboarding: Boolean = false) {
                 ),
             )
             Spacer(Modifier.height(20.dp))
+            FieldLabel(stringResource(R.string.settings_appearance))
+            Row {
+                listOf(false to R.string.settings_day, true to R.string.settings_night).forEach { (value, label) ->
+                    val selected = night == value
+                    BasicText(
+                        text = stringResource(label),
+                        modifier = Modifier
+                            .clickable {
+                                night = value
+                                styleSettings.setNight(value)
+                            }
+                            .then(
+                                if (selected) {
+                                    Modifier
+                                        .background(rule, RoundedCornerShape(8.dp))
+                                        .padding(horizontal = 14.dp, vertical = 7.dp)
+                                } else {
+                                    Modifier
+                                        .border(1.dp, rule, RoundedCornerShape(8.dp))
+                                        .padding(horizontal = 14.dp, vertical = 7.dp)
+                                },
+                            ),
+                        style = TextStyle(
+                            color = if (selected) ink else secondary,
+                            fontSize = 14.sp,
+                            fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal,
+                        ),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                }
+            }
+            Spacer(Modifier.height(6.dp))
+            BasicText(
+                text = stringResource(R.string.settings_appearance_note),
+                style = TextStyle(color = secondary, fontSize = 12.sp),
+            )
+            Spacer(Modifier.height(16.dp))
             FieldLabel(stringResource(R.string.settings_provider))
             Row(
                 modifier = Modifier
@@ -410,3 +448,4 @@ private fun SettingsButton(text: String, filled: Boolean, enabled: Boolean = tru
         )
     }
 }
+
