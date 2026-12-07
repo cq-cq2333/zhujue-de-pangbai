@@ -42,7 +42,7 @@
 
 ## 首版状态（2026-12-07）
 
-- 构建：`versionName 0.1.0` 的 debug / 朋友版 release APK；真机为小米 10（Android 10 / MIUI 11.0.25），语音模型 sherpa-onnx streaming zipformer zh-14M，声纹模型 3dspeaker eres2net（39.6 MB，已内置 assets，首次启动自动安装），生成端点 DeepSeek `deepseek-flash`。
+- 构建：`versionName 0.1.1` 的 debug / 朋友版 release APK；真机为小米 10（Android 10 / MIUI 11.0.25），语音模型 sherpa-onnx streaming zipformer zh-14M，声纹模型 3dspeaker eres2net（39.6 MB，已内置 assets，首次启动自动安装），生成端点 DeepSeek `deepseek-flash`。
 - 已实现：竖排时间轴首页（上过去下现在、章节名左右交错、标题入场动画、拖动收起底部入口、底部「现在/正在生成中」脉冲标记）与独立章节详情页；新手引导（绑定声纹 → 选体裁 → 生成「绑定过程」首章，完成后不再出现）；锁屏录音、本地转写与 SQLite 素材存储；主角声纹绑定与「主角/其他人」标注、手动改标；原音保留开关；事件与成章判定、手动成章、重要标记、拆分/合并；本地生成队列与去重、失败保留；正文自然分段；风格预设与版本切换；素材问答、出处点开、删除级联与在途结果丢弃；生成 API 六家服务商预设，只填 Key；声纹与语音模型已打进 APK，首次启动自动安装，引导里必须先配置 Key 才能继续；引导结束后首页提示点开「记录」，记录页提示点「开始记录」。首页/详情为 A2 对页旁白（月份分隔、朱砂印章、标题/摘句对页、朱砂录音钮）；七套文体各配主题（青玉/深渊/霓虹/鎏金/糖霜/墙角/窥视）与节点形状，记录/问问/设置维持纸墨。
 - 验证：干净构建成功，JVM 91 项、设备 15 项（14 通过、1 项按条件跳过）通过；debug APK 113.1 MB、朋友版 release APK 110.7 MB（arm64-v8a + x86_64），已在小米 10 安装并冒烟首页/详情/记录/问问/设置；各阶段记录见 [STAGE.md](./STAGE.md)。
 - 已知限制：真实人声从空数据的整段流程未复跑（各环节已单独验证）；耗电按产品决定永久不测；事件级检索、问答自动重试、空事件清理、在途时序注入未做真实注入；题材×口吻自由组合未做；声纹聚类在重叠、远场或音色接近时会错标，可手动改标；探针仍保留明文 Key 与 exported Activity（仅 debug）；视奸/玛丽苏/鼠鼠的文风真实成章未验收（缺云端 Key 与素材）。
@@ -51,7 +51,7 @@
 
 - 使用 JDK 21，将 `JAVA_HOME` 指向 JDK 根目录。本项目以 Java 17 为编译目标。不要用 IDE 注入的 JRE 25 充当 `JAVA_HOME`，Gradle 8.9 会报 `Unsupported class file major version 69`。Gradle 在 Windows 上使用系统代码页传递工作目录，Java 源码按 UTF-8 编译，支持在当前中文目录中运行测试；这依赖 `gradle.properties` 中的 `-Dfile.encoding=COMPAT` 与 `android.overridePathCheck=true`，不要改动。
 - 安装 Android SDK Platform 35、Build Tools 34.0.0 和 Platform-Tools。设置 `ANDROID_HOME` 为 SDK 根目录，并将其下的 `platform-tools` 加入 `PATH`。也可在 Android Studio 的 SDK Manager 中安装这些组件。
-- 工程自带 Gradle 8.9 Wrapper，使用 Android Gradle Plugin 8.7.3、Kotlin 2.1.10、Jetpack Compose（BOM 2024.12.01）。compileSdk / targetSdk 35，minSdk 26，versionName 0.1.0。首次构建需要联网下载依赖。
+- 工程自带 Gradle 8.9 Wrapper，使用 Android Gradle Plugin 8.7.3、Kotlin 2.1.10、Jetpack Compose（BOM 2024.12.01）。compileSdk / targetSdk 35，minSdk 26，versionName 0.1.1。首次构建需要联网下载依赖。
 - sherpa-onnx AAR 2.0.3 进入全部变体（本地转写），构建前置任务 `verifySherpaRuntime` 在 debug/release 都做 SHA-256 校验，不匹配即失败。
 - APK 只打包 `arm64-v8a` 与 `x86_64` 两种 ABI（真机与 x86_64 桌面模拟器）；debug 包约 58 MB，其中约 51 MB 是 sherpa-onnx 原生库。要在 32 位设备或 32 位模拟器镜像上运行，需在 `app/build.gradle.kts` 的 `ndk.abiFilters` 里补回 `armeabi-v7a` / `x86`。
 - 运行设备要求 Android 8.0（API 26）或以上。模拟器可在 Android Studio 的 Device Manager 中创建并启动；使用手机时，打开 USB 调试并在手机上授权这台电脑。S1 验收机为小米 14 Pro（Android 16）；S2 起改用小米 10（Android 10 / MIUI 11.0.25）调试与验收。
@@ -221,6 +221,7 @@ python .\scripts\s2_api.py device-state
 ## 许可证
 
 本仓库未附 LICENSE，默认保留所有权利。欢迎交流、提 issue 与反馈；如需复用、修改或再分发，请先联系作者。
+
 
 
 

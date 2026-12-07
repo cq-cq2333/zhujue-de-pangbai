@@ -277,7 +277,14 @@ class RecordingStore(context: Context, databaseName: String = NAME) :
         speaker: String? = null,
     ): Long {
         val entryId = addTranscript(sessionId, text, startAt, endAt, speaker)
-        val eventId = openEventId() ?: createEvent(startAt)
+        val open = openEventId()
+        val eventId = if (open != null && eventHasChapter(open)) {
+            // 事件已经有章节（正常路径下已关闭）：不再把新素材挂回去，避免下一章重复旧素材。
+            closeEvent(open, startAt)
+            createEvent(startAt)
+        } else {
+            open ?: createEvent(startAt)
+        }
         writableDatabase.insertWithOnConflict(
             "event_entries",
             null,
@@ -307,28 +314,52 @@ class RecordingStore(context: Context, databaseName: String = NAME) :
         val entryIds = eventEntryIds(eventId)
         if (entryIds.isEmpty()) return false
         val key = ChapterPolicy.progressKey(entryIds)
-        val row = writableDatabase.insertWithOnConflict(
-            "chapters",
-            null,
-            ContentValues().apply {
-                put("event_id", eventId)
-                put("progress_key", key)
-                put("status", "pending")
-                put("sources", entryIds.joinToString(","))
-                put("created_at", now)
-                put("updated_at", now)
-            },
-            SQLiteDatabase.CONFLICT_IGNORE,
-        )
-        if (row == -1L) return false
+        var inserted = false
+        writableDatabase.beginTransaction()
+        try {
+            // 同一事件只允许存在一个章节任务；失败重试用原任务，不再新建。
+            val already = writableDatabase.rawQuery(
+                "SELECT COUNT(*) FROM chapters WHERE event_id = ?",
+                arrayOf(eventId.toString()),
+            ).use { cursor -> if (cursor.moveToFirst()) cursor.getInt(0) else 0 }
+            if (already == 0) {
+                val row = writableDatabase.insertWithOnConflict(
+                    "chapters",
+                    null,
+                    ContentValues().apply {
+                        put("event_id", eventId)
+                        put("progress_key", key)
+                        put("status", "pending")
+                        put("sources", entryIds.joinToString(","))
+                        put("created_at", now)
+                        put("updated_at", now)
+                    },
+                    SQLiteDatabase.CONFLICT_IGNORE,
+                )
+                inserted = row != -1L
+            }
+            // 无论插入成功还是冲突，都必须关闭事件，防止新素材继续挂到旧事件上。
+            closeEvent(eventId, now)
+            writableDatabase.setTransactionSuccessful()
+        } finally {
+            writableDatabase.endTransaction()
+        }
+        return inserted
+    }
+
+    private fun closeEvent(eventId: Long, now: Long) {
         writableDatabase.update(
             "events",
             ContentValues().apply { put("ended_at", now) },
             "id = ?",
             arrayOf(eventId.toString()),
         )
-        return true
     }
+
+    private fun eventHasChapter(eventId: Long): Boolean = writableDatabase.rawQuery(
+        "SELECT COUNT(*) FROM chapters WHERE event_id = ?",
+        arrayOf(eventId.toString()),
+    ).use { cursor -> cursor.moveToFirst() && cursor.getInt(0) > 0 }
 
     /** 排队待生成的章节数；`running` 表示正在生成，不计入 pending。 */
     fun pendingChapterCount(): Int = countChapters("status = 'pending'")
