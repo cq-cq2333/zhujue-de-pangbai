@@ -16,8 +16,8 @@ android {
         applicationId = "cn.zhujuedepangbai.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 5
-        versionName = "0.1.4"
+        versionCode = 6
+        versionName = "0.1.5"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Ship only the native runtimes we actually run on: real phones (arm64-v8a)
         // and the x86_64 desktop emulator. Dropping 32-bit arm/x86 removes ~47.5 MB
@@ -88,6 +88,7 @@ dependencies {
     androidTestImplementation("androidx.test:runner:1.6.2")
     androidTestImplementation("androidx.test.uiautomator:uiautomator:2.3.0")
 }
+
 
 
 
