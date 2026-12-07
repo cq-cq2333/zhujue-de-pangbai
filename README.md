@@ -5,6 +5,7 @@
 ## 下载与安装（朋友版）
 
 - APK：https://github.com/cq-cq2333/zhujue-de-pangbai/releases/latest
+- 本包使用独立 release 签名；若之前装过 debug 签名的内测包，需先卸载（会清空本机数据）再安装。
 - 首次启动会自动安装内置模型；引导里需要填**你自己的** OpenAI 兼容 API Key（只存本机）。
 - 手机需为 arm64；安装时允许「未知来源应用」。
 - 源码中的模型与运行时来源见 [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)。
@@ -190,6 +191,7 @@ python .\scripts\s2_api.py device-state
 ## 许可证
 
 本仓库未附 LICENSE，默认保留所有权利。欢迎交流、提 issue 与反馈；如需复用、修改或再分发，请先联系作者。
+
 
 
 

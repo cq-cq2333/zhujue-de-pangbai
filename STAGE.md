@@ -164,6 +164,12 @@
 - [x] `RecordingGuide`：引导完成时置 pending；首页显示「下一步 / 点下面的「记录」，说第一句话 / ↓ 记录」卡片，点卡片或录音钮进入记录并消费提示。（2026-12-07）
 - [x] 记录页首次进入（无素材、未录音）显示「点下面的「开始记录」，说今天发生的事」横幅，开始录音后隐藏。（2026-12-07）
 - [ ] **通过验收**　全新数据走完：引导 → 首页提示 → 点记录 → 开始录音。本轮用预置 pending 在 fixtures 首页验证卡片；记录页横幅因本机已有素材未实测。
+## S19 · 公开仓库与 Release（2026-12-07）
+
+- [x] 新建公开仓库 https://github.com/cq-cq2333/zhujue-de-pangbai ，初始提交 `9aff101`，包含源码、文档、`docs/`、`assets/models`（61.3 MB）与 `THIRD_PARTY_NOTICES.md`；按用户选择未添加 LICENSE。
+- [x] 仓库外生成独立 release keystore（`C:\Users\hp\Documents\ChatGPT\narrator-signing`，凭据单独存放、不入库），重签朋友版 APK。
+- [x] 发布 `v0.1.0` Release 与 `app-release-friends.apk`（116,112,480 B），SHA-256 `A4F36DD50B847E96B9A00439D71130FD62B6AAFEE03EE640B072B298073A232C`；Release 页面 HTTP 200。
+- [ ] **通过验收**　用另一台手机从 Release 下载安装，走完「模型准备 → 填 Key → 绑声纹 → 首章 → 记录引导」。本机因已有 debug 签名数据，未做覆盖安装。
 ## 验收与交接记录
 
 每次交接追加一行。证据可填写自动化测试名、可复现命令或脱敏的真机测试记录。只在验证后填写实际结果。
@@ -223,6 +229,7 @@
 | 2026-12-07 | 首版最终验收通过（S12–S16） | 干净构建 `clean :app:assembleDebug :app:testDebugUnitTest` 成功；JVM 91 项全过；设备 14 项（13 通过、空页 1 项跳过）全过；APK 60,401,306 B（57.6 MB，arm64-v8a + x86_64）安装成功。小米 10 冒烟：首页（玄幻青玉）、详情、记录、问问、设置均可打开，AndroidRuntime 无崩溃；主题逐套切换与状态栏图标已验证。真实成章（视奸/玛丽苏/鼠鼠）未执行——缺云端 Key 与素材。 | 交付 debug APK；文风验收留待用户配置 Key 后生成一章。 |
 | 2026-12-07 | S17：朋友版模型内置与 Key 闸门 | 模型拉进 `app/src/main/assets/models`（64.3 MB）；`ModelInstaller` 首次启动复制并校验字节数，已有则跳过；引导先准备模型、再要求配置 API Key（去设置填，轮询到已配置才继续）。设备测试新增 `ModelInstallerTest`（临时 filesDir）。APK：debug 113.1 MB、release 朋友版 110.7 MB（debug key 签名），小米 10 安装启动无崩溃。 | 全新数据首装流程未实测（会清空真实记录）；需朋友首装验证「准备模型→填 Key→绑声纹→首章」。 |
 | 2026-12-07 | S18：新手引导后的记录引导 | 新增 `RecordingGuide`：引导完成置 pending，首页显示「点下面的『记录』」卡片，点击进入记录并消费；`RecordingActivity` 首次进入显示「点『开始记录』」横幅，开始录音后隐藏。验证：`assembleDebug` / `assembleRelease` 成功；fixtures 首页截图确认卡片；朋友版 APK 110.7 MB 重新签名并安装启动。 | 记录页横幅需在无素材的新装设备上验收；本轮本机有素材未显示。 |
+| 2026-12-07 | S19：公开仓库与 Release | 新建 `cq-cq2333/zhujue-de-pangbai`（public，无 LICENSE）；初始提交 `9aff101` 推送 main；独立 release keystore 重签 APK；发布 `v0.1.0`，asset 116,112,480 B，SHA-256 `A4F36D...32C`。README 增加下载与签名提示；`THIRD_PARTY_NOTICES.md` 记录模型来源（Apache-2.0）。 | 需另一台手机从 Release 安装走完首装流程；旧 debug 包需卸载后才能装 release 包。 |
 
 ### 2026-12-03 · S2 云端 API 改造交接（主机侧证据，真机验收未执行）
 
@@ -258,6 +265,7 @@
 - 用户需做：在探针「生成 API」配置区填写 Base URL 与 API Key（模型名可自动拉取选择，用户选用 DeepSeek），通过连接测试；首次点「开始记录」时在系统弹窗允许麦克风与通知两项权限；真人出声提供锁屏录音素材与一句锁屏标记句；离线场景需同意切飞行模式并关闭 Wi-Fi，验完立即恢复。
 - 测量陷阱：一、设备当前 USB 供电且电量 91%，耗电增量会被充电污染，须在数据中注明供电状态，或改用无线 adb 后拔线测量（需先征得用户同意）。二、应用处于 cached 且 standby bucket=40，netpolicy 对该 UID 标记 APP_BACKGROUND 受限；验证「达到成章条件即自动后台外发」时必须保持麦克风前台服务运行，否则会把系统限网误判为代码缺陷。三、Key 与素材原文不得进入仓库、命令行历史、日志或报告。
 - 仍属设备侧待人工验收的项：重装后探针拉起、Spinner 真机交互与自动拉取、连接测试真实厂商连通性、生成首字延迟与总耗时、锁屏录音成功率与积压、耗电与存储增量、离线降级与联网恢复场景。
+
 
 
 
