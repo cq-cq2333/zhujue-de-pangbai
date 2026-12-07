@@ -8,7 +8,7 @@
 
 ## Project Structure
 
-单模块 Android 工程，包名 `cn.zhujuedepangbai.app`，versionName `0.1.6`。真实目录与各源集职责：
+单模块 Android 工程，包名 `cn.zhujuedepangbai.app`，versionName `0.1.7`。真实目录与各源集职责：
 
 ```
 app/src/main/java/cn/zhujuedepangbai/app/MainActivity.kt   Compose 首页：标题入场动画、竖排时间轴（上过去下现在、章节名左右交错）、底部记录/问问/设置拖动时收起；点章节名进详情
@@ -147,6 +147,7 @@ Kotlin 采用官方风格（`gradle.properties` 已设 `kotlin.code.style=offici
 3. 生成客户端与 Key 存储已迁入 main（`ApiSettings` 用 Android Keystore AES/GCM）；探针仍以明文存于 `probe-api`，删除探针时一并清理。
 
 明文放行仅限 debug 的 network-security base-config，main 保持禁明文；接局域网 http 端点存在明文传输风险，文档与界面须如实说明。
+
 
 
 

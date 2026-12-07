@@ -1,4 +1,4 @@
-package cn.zhujuedepangbai.app
+﻿package cn.zhujuedepangbai.app
 
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
@@ -17,11 +17,13 @@ import javax.crypto.spec.GCMParameterSpec
 class ApiSettings(context: Context) {
     private val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
-    fun baseUrl(): String = prefs.getString(KEY_BASE_URL, "") ?: ""
+    fun baseUrl(): String = prefs.getString(KEY_BASE_URL, null)?.takeIf { it.isNotBlank() }
+        ?: ApiProviders.byId(providerId()).baseUrl
 
-    fun model(): String = prefs.getString(KEY_MODEL, "") ?: ""
+    fun model(): String = prefs.getString(KEY_MODEL, null)?.takeIf { it.isNotBlank() }
+        ?: ApiProviders.byId(providerId()).defaultModel
 
-    fun providerId(): String = prefs.getString(KEY_PROVIDER, ApiProviders.CUSTOM_ID) ?: ApiProviders.CUSTOM_ID
+    fun providerId(): String = prefs.getString(KEY_PROVIDER, ApiProviders.all.first().id) ?: ApiProviders.all.first().id
 
     fun apiKey(): String? = prefs.getString(KEY_API_KEY, null)?.let(::decrypt)
 
@@ -84,3 +86,4 @@ class ApiSettings(context: Context) {
         const val TRANSFORMATION = "AES/GCM/NoPadding"
     }
 }
+
