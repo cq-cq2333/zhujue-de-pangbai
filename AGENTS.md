@@ -45,7 +45,8 @@ app/src/main/java/cn/zhujuedepangbai/app/ReadingSession.kt 初始篇章选择与
 app/src/main/java/cn/zhujuedepangbai/app/ReadingProgress.kt 阅读位置与已读集合的 SharedPreferences 持久化
 app/src/main/java/cn/zhujuedepangbai/app/Paragraphs.kt 正文自然段补齐（纯逻辑，可单测）
 app/src/main/res/                                          values / values-night 配色（含 A2 的朱砂/黛青语义色）、中文文案、主题、两个矢量图（书本图标与翻开插图）
-app/src/main/res/mipmap-*/                                  D1「声纹成句」自适应图标与各密度 PNG\napp/src/main/res/drawable/ic_*.xml                         A2 的 9 枚 24dp 线性图标（mic/ask/settings/book/calendar/pencil/pause/chevron/more）
+app/src/main/res/mipmap-*/                                  D1「声纹成句」自适应图标与各密度 PNG
+app/src/main/res/drawable/ic_*.xml                         A2 的 9 枚 24dp 线性图标（mic/ask/settings/book/calendar/pencil/pause/chevron/more）
 app/src/main/AndroidManifest.xml                           录音/前台服务/通知/网络权限，MainActivity、RecordingActivity 与 CaptureService 声明；allowBackup=false 且排除云备份/设备迁移
 app/src/debug/java/cn/zhujuedepangbai/app/                 S2 真机探针（仅 debug 变体）
   ProbeActivity.kt                                         经典 View 手工布局的验证界面，含录音区、「生成 API」配置区、模型拉取下拉与引导气泡验收入口
@@ -146,6 +147,7 @@ Kotlin 采用官方风格（`gradle.properties` 已设 `kotlin.code.style=offici
 3. 生成客户端与 Key 存储已迁入 main（`ApiSettings` 用 Android Keystore AES/GCM）；探针仍以明文存于 `probe-api`，删除探针时一并清理。
 
 明文放行仅限 debug 的 network-security base-config，main 保持禁明文；接局域网 http 端点存在明文传输风险，文档与界面须如实说明。
+
 
 
 
