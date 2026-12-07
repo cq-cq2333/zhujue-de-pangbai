@@ -6,7 +6,7 @@
 
 《主角的旁白》把「记录」变成「阅读」。你像平时一样说话，它在手机本地完成语音转写、区分说话人、识别值得成章的事件，再把相关片段交给你自己配置的云端模型，生成一篇以你为主角、由「旁白」讲述的章节。玄幻、克苏鲁、都市异能、名人自传、玛丽苏、鼠鼠、视奸七种文体，各有自己的叙事口吻、样章与界面主题，让每个人都能读到属于自己的故事世界。
 
-完整图文介绍见 [docs/PROJECT-INTRO.md](./docs/PROJECT-INTRO.md)。45 秒功能片（无配音，BGM + 字幕）：[docs/video/ask-day.mp4](./docs/video/ask-day.mp4)。
+完整图文介绍见 [docs/PROJECT-INTRO.md](./docs/PROJECT-INTRO.md)。68 秒介绍片（无配音，BGM + 字幕）：[docs/video/app-intro.mp4](./docs/video/app-intro.mp4)；问问单集：[docs/video/ask-day.mp4](./docs/video/ask-day.mp4)。
 
 ## 应用截图
 
@@ -221,6 +221,7 @@ python .\scripts\s2_api.py device-state
 ## 许可证
 
 本仓库未附 LICENSE，默认保留所有权利。欢迎交流、提 issue 与反馈；如需复用、修改或再分发，请先联系作者。
+
 
 
 
