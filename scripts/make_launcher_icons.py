@@ -44,7 +44,7 @@ def centered(transparent: bool) -> Image.Image:
 
 def foreground(size: int) -> Image.Image:
     art = centered(True)
-    scale = 0.9
+    scale = 0.72
     inner = art.resize((int(S * scale), int(S * scale)), Image.LANCZOS)
     canvas = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     canvas.paste(inner, ((S - inner.width) // 2, (S - inner.height) // 2))
@@ -52,7 +52,13 @@ def foreground(size: int) -> Image.Image:
 
 
 def legacy(size: int) -> Image.Image:
-    return centered(False).resize((size, size), Image.LANCZOS)
+    art = draw_art(True)
+    crop = art.crop(art.getbbox())
+    factor = min(S * 0.75 / crop.width, S * 0.75 / crop.height)
+    inner = crop.resize((int(crop.width * factor), int(crop.height * factor)), Image.LANCZOS)
+    canvas = Image.new("RGB", (S, S), PAPER)
+    canvas.paste(inner, ((S - inner.width) // 2, (S - inner.height) // 2), inner)
+    return canvas.resize((size, size), Image.LANCZOS)
 
 
 def main():
@@ -69,5 +75,6 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 
 
