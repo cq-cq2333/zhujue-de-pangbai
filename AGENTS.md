@@ -8,7 +8,7 @@
 
 ## Project Structure
 
-单模块 Android 工程，包名 `cn.zhujuedepangbai.app`，versionName `0.1.0`。真实目录与各源集职责：
+单模块 Android 工程，包名 `cn.zhujuedepangbai.app`，versionName `0.1.2`。真实目录与各源集职责：
 
 ```
 app/src/main/java/cn/zhujuedepangbai/app/MainActivity.kt   Compose 首页：标题入场动画、竖排时间轴（上过去下现在、章节名左右交错）、底部记录/问问/设置拖动时收起；点章节名进详情
@@ -17,10 +17,10 @@ app/src/main/java/cn/zhujuedepangbai/app/ui/NarratorType.kt A2 排版令牌：di
 app/src/main/java/cn/zhujuedepangbai/app/ui/NarratorTheme.kt 应用主题：八套调色板、ProvideNarratorTheme、时间轴节点形状（圆环/菱形/螺旋/闪电/星/闪片/种子/眼睛）
 app/src/main/java/cn/zhujuedepangbai/app/ModelInstaller.kt 首次启动把 assets 模型复制到 files/，按字节数跳过已有文件
 app/src/main/assets/models/                                 内置声纹与 ASR 模型（约 64 MB），首次启动安装
-app/src/main/java/cn/zhujuedepangbai/app/OnboardingActivity.kt 新手引导：配置 API → 绑定声纹 → 后台保活提示 → 选体裁 → 生成首章
+app/src/main/java/cn/zhujuedepangbai/app/OnboardingActivity.kt 新手引导：配置 API → 绑定声纹 → 后台保活提示 → 选体裁 → 生成首章；「去配置」携带引导来源 extra
 app/src/main/java/cn/zhujuedepangbai/app/RecordingGuide.kt 引导完成后的首次「点开记录」提示与消费
-app/src/main/java/cn/zhujuedepangbai/app/RecordingActivity.kt 记录页：授权、开始/暂停、手记、未定稿恢复、原音保留开关与素材列表
-app/src/main/java/cn/zhujuedepangbai/app/SettingsActivity.kt 生成 API 设置页：服务商预设、Base URL / Key / 模型名、保存与连接测试
+app/src/main/java/cn/zhujuedepangbai/app/RecordingActivity.kt 记录页：授权、开始/暂停、手记、未定稿恢复、原音保留开关与素材列表；首进横幅按录音素材判定
+app/src/main/java/cn/zhujuedepangbai/app/SettingsActivity.kt 生成 API 设置页：服务商预设、Base URL / Key / 模型名、保存与连接测试；引导来源气泡引导返回
 app/src/main/java/cn/zhujuedepangbai/app/ApiProviders.kt 生成 API 服务商预设：Base URL 与默认模型
 app/src/main/java/cn/zhujuedepangbai/app/AskActivity.kt 素材问答：按日期检索、回答与出处、可取消
 app/src/main/java/cn/zhujuedepangbai/app/EnrollmentActivity.kt 主角声纹绑定：10 秒朗读、只存本机、可删除
@@ -29,7 +29,7 @@ app/src/main/java/cn/zhujuedepangbai/app/SpeakerLabeler.kt 主角判定与他人
 app/src/main/java/cn/zhujuedepangbai/app/ApiSettings.kt     API 配置存储：Key 用 Android Keystore AES/GCM 加密
 app/src/main/java/cn/zhujuedepangbai/app/inference/ApiGeneration.kt OpenAI 兼容客户端（含模型列表拉取，纯 JVM 无 Android API）
 app/src/main/java/cn/zhujuedepangbai/app/RecordingStore.kt  SQLite 会话与素材（sessions / entries：转写、手记、临时 draft；会话可含原音路径）
-app/src/main/java/cn/zhujuedepangbai/app/RecordingPolicy.kt 录音策略：存储阈值与「保留原音」偏好键（纯逻辑，可单测）
+app/src/main/java/cn/zhujuedepangbai/app/RecordingPolicy.kt 录音策略：存储阈值、「保留原音」偏好键与首进横幅判定（纯逻辑，可单测）
 app/src/main/java/cn/zhujuedepangbai/app/ChapterPolicy.kt 成章判定：转折词识别与进展去重键（纯逻辑，可单测）
 app/src/main/java/cn/zhujuedepangbai/app/ChapterQueue.kt 本地章节队列：pending/failed → 云端生成 → done，失败保留重试
 app/src/main/java/cn/zhujuedepangbai/app/ChapterLibrary.kt 已生成章节的阅读数据源
@@ -47,7 +47,7 @@ app/src/main/res/                                          values / values-night
 app/src/main/res/drawable/ic_*.xml                         A2 的 9 枚 24dp 线性图标（mic/ask/settings/book/calendar/pencil/pause/chevron/more）
 app/src/main/AndroidManifest.xml                           录音/前台服务/通知/网络权限，MainActivity、RecordingActivity 与 CaptureService 声明；allowBackup=false 且排除云备份/设备迁移
 app/src/debug/java/cn/zhujuedepangbai/app/                 S2 真机探针（仅 debug 变体）
-  ProbeActivity.kt                                         经典 View 手工布局的验证界面，含录音区、「生成 API」配置区与模型拉取下拉
+  ProbeActivity.kt                                         经典 View 手工布局的验证界面，含录音区、「生成 API」配置区、模型拉取下拉与引导气泡验收入口
 app/src/debug/assets/library.json                          四篇合成章节（补写旧事 / 回信 / 收音机 / 读书会），仅 debug，需 fixtures 启动参数
 app/src/debug/AndroidManifest.xml                          仅 ProbeActivity 与 debug 明文网络配置；权限已迁入 main
 app/src/debug/res/xml/probe_network_security.xml           仅 debug 放宽 base 明文以支持局域网 http 端点；main 网络策略未动
@@ -56,9 +56,9 @@ app/src/test/resources/scenarios/                          appointment.xml / emp
 app/src/testDebug/java/.../inference/ApiGenerationTest.kt  生成客户端单测（49 项），纯 ServerSocket 手写 SSE 桩
 app/src/testDebug/java/.../StoryParserTest.kt              章节解析与日期文案单测（6 项）
 app/src/testDebug/java/.../ReadingSessionTest.kt           初始篇章选择与时间轴文案单测（7 项）
-app/src/testDebug/java/.../RecordingPolicyTest.kt          存储阈值单测（2 项）
+app/src/testDebug/java/.../RecordingPolicyTest.kt          存储阈值单测（5 项）
 app/src/testDebug/java/.../ChapterPolicyTest.kt            成章判定与去重键单测（5 项）
-app/src/testDebug/java/.../StylePresetTest.kt              风格预设单测（7 项）
+app/src/testDebug/java/.../StylePresetTest.kt              风格预设单测（8 项）
 app/src/testDebug/java/.../TimelineCopyTest.kt             时间轴文案单测（3 项）
 app/src/testDebug/java/.../ApiProvidersTest.kt            服务商预设单测（3 项）
 app/src/testDebug/java/.../SpeakerLabelerTest.kt          说话人判定与聚类单测（3 项）
@@ -102,16 +102,16 @@ Kotlin 采用官方风格（`gradle.properties` 已设 `kotlin.code.style=offici
 测试框架为 JUnit4，命名沿用现有风格：描述性 camelCase 完整句（如 `streamingUpdatesAccumulateFullTextAndDoneTerminatesTheStream`）。
 
 - **JVM 素材测试**在 `app/src/test`：`SourceFixturesTest.java` 核对素材原文、来源 ID 与起止时间（3 项）。
-- **生成客户端单测**在 `app/src/testDebug`：`ApiGenerationTest.kt`（49 项；testDebugUnitTest 合计 91 项，含素材 3 项、章节解析 6 项、阅读会话 7 项、存储策略 2 项、成章判定 5 项、风格预设 7 项、服务商预设 3 项、说话人判定 3 项、正文分段 3 项与时间轴文案 3 项；testReleaseUnitTest 仅素材测试 3 项，`compileReleaseUnitTestKotlin` 为 NO-SOURCE）。放 testDebug 而非 test 是因为被测类在 debug 源集，放 test 会导致 release 变体的单测编译找不到 debug 源集类。SSE 桩用纯 `java.net.ServerSocket` 手写，**零第三方测试依赖（`org.json:json` 除外）、仓库内无任何二进制桩**；新增测试请保持这一约束。覆盖点包括：非 `/v1` 厂商前缀与端口、query 的 URL 规范化，正文含字面 `data:` 不丢字，分块 write 切半行与 UTF-8 多字节边界，完整两级降级链，字符串内花括号与转义引号，有 stop 无 `[DONE]`，库层网络异常翻译；模型发现新增覆盖点：modelsUrl 12 组派生（厂商前缀 / 端口 / 完整 chat 路径 / 空 path / query）、GET 请求行与 Bearer / Accept 头、服务端顺序与去重、非法 id 忽略、空 / 缺 data 的手填兜底文案、404 兜底文案、非 JSON 文案、401 / 403 鉴权文案、连接拒绝 IOException、未知主机库层翻译、假 key 不泄露（含厂商回显脱敏）、取消抛 CancellationException、无模型名也可拉取但需端点与 Key。
+- **生成客户端单测**在 `app/src/testDebug`：`ApiGenerationTest.kt`（49 项；testDebugUnitTest 合计 95 项，含素材 3 项、章节解析 6 项、阅读会话 7 项、存储策略 5 项、成章判定 5 项、风格预设 8 项、服务商预设 3 项、说话人判定 3 项、正文分段 3 项与时间轴文案 3 项；testReleaseUnitTest 仅素材测试 3 项，`compileReleaseUnitTestKotlin` 为 NO-SOURCE）。放 testDebug 而非 test 是因为被测类在 debug 源集，放 test 会导致 release 变体的单测编译找不到 debug 源集类。SSE 桩用纯 `java.net.ServerSocket` 手写，**零第三方测试依赖（`org.json:json` 除外）、仓库内无任何二进制桩**；新增测试请保持这一约束。覆盖点包括：非 `/v1` 厂商前缀与端口、query 的 URL 规范化，正文含字面 `data:` 不丢字，分块 write 切半行与 UTF-8 多字节边界，完整两级降级链，字符串内花括号与转义引号，有 stop 无 `[DONE]`，库层网络异常翻译；模型发现新增覆盖点：modelsUrl 12 组派生（厂商前缀 / 端口 / 完整 chat 路径 / 空 path / query）、GET 请求行与 Bearer / Accept 头、服务端顺序与去重、非法 id 忽略、空 / 缺 data 的手填兜底文案、404 兜底文案、非 JSON 文案、401 / 403 鉴权文案、连接拒绝 IOException、未知主机库层翻译、假 key 不泄露（含厂商回显脱敏）、取消抛 CancellationException、无模型名也可拉取但需端点与 Key。
 - **章节解析单测**在 `app/src/testDebug`：`StoryParserTest.kt`（6 项），覆盖事件结束时间排序、同日稳定 ID 定序、跨天与单日日期文案、空数组、缺省 unread。
 - **阅读会话单测**在 `app/src/testDebug`：`ReadingSessionTest.kt`（7 项），覆盖未读优先取最近成章、无未读时恢复上次位置、无进度取末篇、已读不再算未读、空库、同日多篇带时间刻度、跨天日期区间。
-- **存储策略单测**在 `app/src/testDebug`：`RecordingPolicyTest.kt`（2 项），覆盖 50 MB 存储阈值边界。
+- **存储策略单测**在 `app/src/testDebug`：`RecordingPolicyTest.kt`（5 项），覆盖 50 MB 存储阈值边界与首进横幅判定（引导进入且无录音素材才显示）。
 - **成章判定单测**在 `app/src/testDebug`：`ChapterPolicyTest.kt`（5 项），覆盖回复/决定/结果触发、普通讨论与跨午夜不触发、进展键取最大素材 ID。
-- **风格预设单测**在 `app/src/testDebug`：`StylePresetTest.kt`（7 项），覆盖七个方向唯一 ID 与样章、未知 ID 回退、按 ID 取预设、视奸文学的跟踪视角与专属主题、玛丽苏文学的嗲声宠爱与荒诞讽刺、鼠鼠文学的「鼠鼠我呀」口头禅、七套主题唯一性。
+- **风格预设单测**在 `app/src/testDebug`：`StylePresetTest.kt`（8 项），覆盖七个方向唯一 ID 与样章、未知 ID 回退、按 ID 取预设、视奸文学的跟踪视角与专属主题、玛丽苏文学的嗲声宠爱与荒诞讽刺、鼠鼠文学的「鼠鼠我呀」口头禅、七套主题唯一性。
 - **服务商预设单测**在 `app/src/testDebug`：`ApiProvidersTest.kt`（3 项），覆盖六家预设 + 自定义的唯一 ID、HTTPS 端点与默认模型、未知 ID 回退。
 - **说话人判定单测**在 `app/src/testDebug`：`SpeakerLabelerTest.kt`（3 项），覆盖主角相似度优先、他人聚类与余弦边界。
 - **正文分段单测**在 `app/src/testDebug`：`ParagraphsTest.kt`（3 项），覆盖长段落补空行、已有段落保留、短文本与空文本不变。
-- **设备测试**在 `app/src/androidTest`：AndroidJUnit4 + UiAutomator 2.3.0，`EmptyLibraryTest` 检空页文案（真实库有数据时跳过）；`ChapterPipelineTest` 用独立 `test-recording.db` 覆盖普通讨论不入队、转折入队、跨天时间范围、同日第二事件、手动成章去重、重要标记、拆分/合并、版本改写、删除级联、说话人标注持久化，以及 `running` 中断复位、失败任务自动重试上限与单轮排空去重；`SpeakerEngineTest` 在模型已导入时用合成音验证 embedding 维度（合计 15 项，空页 1 项按条件跳过）。
+- **设备测试**在 `app/src/androidTest`：AndroidJUnit4 + UiAutomator 2.3.0，`EmptyLibraryTest` 检空页文案（真实库有数据或全新首装未完成引导时跳过）；`ChapterPipelineTest` 用独立 `test-recording.db` 覆盖普通讨论不入队、转折入队、跨天时间范围、同日第二事件、手动成章去重、重要标记、拆分/合并、版本改写、删除级联、说话人标注持久化，以及 `running` 中断复位、失败任务自动重试上限与单轮排空去重；`SpeakerEngineTest` 在模型已导入时用合成音验证 embedding 维度（合计 15 项，空页 1 项按条件跳过）。
 
 覆盖率目标尚未设定。修复改变可测行为时，补充回归测试。运行命令见 Development Commands。
 
@@ -130,7 +130,8 @@ Kotlin 采用官方风格（`gradle.properties` 已设 `kotlin.code.style=offici
 - **生成 API 预置服务商**：设置页六家预设自动带出 Base URL 与默认模型，只填 Key；引导里必须先配置 Key 才能继续。
 - **成章与问答走云端**：用户配置的 OpenAI 兼容 API（自定义 Base URL / API Key / 模型名），可接 DeepSeek、通义千问、Kimi、智谱、OpenAI、硅基流动，也允许局域网自建服务（如 Ollama）。已放弃本地 LLM，设备上不再部署本地模型服务。
 - **离线能力降级**：离线可录音、本地转写、保存素材、阅读已生成章节；成章与问答需已配置 API 且联网，界面明示不可用原因。
-- **文体主题**：七套预设各有一套主题（青玉/深渊/霓虹/鎏金/糖霜/墙角/窥视），另保留纸墨默认；时间轴节点形状随主题变化，默认文体切换时首页与章节详情跟随取色，状态栏图标按明暗同步。记录/问问/设置仍为纸墨。
+- **文体主题**：玄幻默认 A2 纸墨；克苏鲁/都市/名人/玛丽苏/鼠鼠/视奸各有一套日间主题（深渊/霓虹/鎏金/糖霜/墙角/窥视），青玉保留为浅色备选；时间轴节点形状随主题变化，默认文体切换时首页与章节详情跟随取色，状态栏图标按明暗同步。记录/问问/设置仍为纸墨。
+- **引导与记录引导**：引导「去配置」打开的设置页带气泡提示，保存后引导返回继续；引导完成后首页一次性「点记录」卡片，记录页首进（尚无录音素材、未录音）显示横幅，开始录音后隐藏。
 - **自动后台外发**：事件达到成章条件即自动上传相关素材原文，不逐次确认。云端在途请求发出后素材被删无法撤回，只能约束「在途结果丢弃不落地」。
 - 生成耗时含网络往返、依端点而异，**不是纯设备基线**。
 
@@ -143,6 +144,8 @@ Kotlin 采用官方风格（`gradle.properties` 已设 `kotlin.code.style=offici
 3. 生成客户端与 Key 存储已迁入 main（`ApiSettings` 用 Android Keystore AES/GCM）；探针仍以明文存于 `probe-api`，删除探针时一并清理。
 
 明文放行仅限 debug 的 network-security base-config，main 保持禁明文；接局域网 http 端点存在明文传输风险，文档与界面须如实说明。
+
+
 
 
 

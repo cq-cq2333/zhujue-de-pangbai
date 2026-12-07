@@ -130,7 +130,12 @@ private fun OnboardingGate(initialStep: Int) {
             title = stringResource(R.string.onboarding_api_title),
             body = stringResource(R.string.onboarding_api_body),
             action = stringResource(R.string.onboarding_api_action),
-            onAction = { context.startActivity(Intent(context, SettingsActivity::class.java)) },
+            onAction = {
+                context.startActivity(
+                    Intent(context, SettingsActivity::class.java)
+                        .putExtra(SettingsActivity.EXTRA_FROM_ONBOARDING, true),
+                )
+            },
         )
         else -> OnboardingScreen(initialStep = initialStep)
     }

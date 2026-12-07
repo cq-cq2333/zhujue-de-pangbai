@@ -91,7 +91,7 @@ flowchart TD
 
 | 首页 · 玄幻「青玉」 | 章节详情 |
 | --- | --- |
-| ![首页](redesign/accept-home.png) | ![详情](redesign/accept-detail.png) |
+| ![首页](redesign/day-xuanhuan.png) | ![详情](redesign/day-detail.png) |
 
 | 新手完成后的记录引导 | 玛丽苏「糖霜」 |
 | --- | --- |
@@ -99,7 +99,7 @@ flowchart TD
 
 | 视奸「窥视」 | 克苏鲁「深渊」 |
 | --- | --- |
-| ![视奸](redesign/implemented-voyeur-home.png) | ![克苏鲁](redesign/theme-cthulhu.png) |
+| ![视奸](redesign/day-voyeur.png) | ![克苏鲁](redesign/day-cthulhu.png) |
 
 > 截图使用 debug 的合成章节素材，不含真实用户记录、真实人名或 API Key。
 
@@ -116,5 +116,6 @@ flowchart TD
 - 声纹在重叠、远场或音色接近时会错标，可手动改标。
 - 七种文体的真实成章效果需要各自配 Key 后验证。
 - 记录、问问、设置仍是纸墨主题，只有首页与章节详情跟随文体换色。
+
 
 

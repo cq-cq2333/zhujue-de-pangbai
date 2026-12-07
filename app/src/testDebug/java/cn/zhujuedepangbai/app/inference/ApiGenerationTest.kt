@@ -116,7 +116,7 @@ class ApiGenerationTest {
             val body = JSONObject(captured[0].body)
             assertEquals("test-model", body.getString("model"))
             assertTrue(body.getBoolean("stream"))
-            assertEquals(2048, body.getInt("max_tokens"))
+            assertEquals(4096, body.getInt("max_tokens"))
             assertEquals("json_object", body.getJSONObject("response_format").getString("type"))
             val input = JSONObject(body.getJSONArray("messages").getJSONObject(1).getString("content"))
             assertEquals(2, input.getJSONArray("sources").length())

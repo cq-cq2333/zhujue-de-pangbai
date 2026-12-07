@@ -57,12 +57,17 @@ class SettingsActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { SettingsScreen() }
+        setContent { SettingsScreen(intent.getBooleanExtra(EXTRA_FROM_ONBOARDING, false)) }
+    }
+
+    companion object {
+        /** 新手引导「去配置」进入：保存后气泡引导返回继续。 */
+        const val EXTRA_FROM_ONBOARDING = "from_onboarding"
     }
 }
 
 @Composable
-private fun SettingsScreen() {
+private fun SettingsScreen(fromOnboarding: Boolean = false) {
     val context = LocalContext.current
     val settings = remember { ApiSettings(context) }
     val styleSettings = remember { StyleSettings(context) }
@@ -82,6 +87,7 @@ private fun SettingsScreen() {
         )
     }
     var busy by remember { mutableStateOf(false) }
+    var savedNow by remember { mutableStateOf(false) }
     var providerId by remember { mutableStateOf(settings.providerId()) }
     var defaultPresetId by remember { mutableStateOf(styleSettings.defaultPresetId()) }
     var expandedPreset by remember { mutableStateOf("") }
@@ -175,6 +181,7 @@ private fun SettingsScreen() {
                     settings.save(baseUrl, apiKey, model, providerId)
                     apiKey = ""
                     status = context.getString(R.string.settings_saved)
+                    savedNow = true
                 }
                 Box(Modifier.padding(start = 12.dp)) {
                     SettingsButton(stringResource(R.string.settings_test), filled = false, enabled = !busy) {
@@ -205,6 +212,29 @@ private fun SettingsScreen() {
                 text = status,
                 style = TextStyle(color = secondary, fontSize = 14.sp, lineHeight = 21.sp),
             )
+            if (fromOnboarding) {
+                Spacer(Modifier.height(12.dp))
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(colorResource(R.color.accent_soft), RoundedCornerShape(10.dp))
+                        .padding(12.dp),
+                ) {
+                    BasicText(
+                        text = stringResource(
+                            if (savedNow) R.string.settings_onboarding_saved
+                            else R.string.settings_onboarding_hint,
+                        ),
+                        style = TextStyle(color = ink, fontSize = 14.sp, lineHeight = 21.sp),
+                    )
+                    if (savedNow) {
+                        Spacer(Modifier.height(10.dp))
+                        SettingsButton(stringResource(R.string.settings_onboarding_back), filled = true) {
+                            (context as? android.app.Activity)?.finish()
+                        }
+                    }
+                }
+            }
             Spacer(Modifier.height(1.dp).fillMaxWidth().background(rule))
             Spacer(Modifier.height(10.dp))
             BasicText(

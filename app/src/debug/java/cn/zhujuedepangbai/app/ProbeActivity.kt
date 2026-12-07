@@ -160,6 +160,13 @@ class ProbeActivity : ComponentActivity() {
         }
         button("保存配置") { saveConfig() }
         testButton = button("连接测试") { testConnection() }
+        // 真机验收引导气泡：以新手引导来源打开设置页
+        button("设置页（引导气泡）") {
+            startActivity(
+                Intent(this, SettingsActivity::class.java)
+                    .putExtra(SettingsActivity.EXTRA_FROM_ONBOARDING, true),
+            )
+        }
         configStatus = label("未配置")
         networkStatus = label("")
         source = EditText(this).apply {
@@ -246,7 +253,7 @@ class ProbeActivity : ComponentActivity() {
         val key = prefs.getString(KEY_API_KEY, "")!!.trim()
         val model = prefs.getString(KEY_MODEL, "")!!.trim()
         if (base.isEmpty() || key.isEmpty() || model.isEmpty()) return null
-        return ApiConfig(base, key, model, savedMode(), prefs.getInt(KEY_MAX_TOKENS, 2048))
+        return ApiConfig(base, key, model, savedMode(), prefs.getInt(KEY_MAX_TOKENS, 4096))
     }
 
     private fun fieldConfig(): ApiConfig? {
@@ -255,7 +262,7 @@ class ProbeActivity : ComponentActivity() {
         val model = modelInput.text.toString().trim()
         if (base.isEmpty() || key.isEmpty() || model.isEmpty()) return null
         val mode = StructuredMode.entries.getOrElse(modeSpinner.selectedItemPosition) { StructuredMode.JSON_OBJECT }
-        return ApiConfig(base, key, model, mode, prefs.getInt(KEY_MAX_TOKENS, 2048))
+        return ApiConfig(base, key, model, mode, prefs.getInt(KEY_MAX_TOKENS, 4096))
     }
 
     private fun saveConfig() {
@@ -265,7 +272,7 @@ class ProbeActivity : ComponentActivity() {
             .putString(KEY_MODEL, modelInput.text.toString().trim())
             .putString(KEY_STRUCTURED_MODE,
                 StructuredMode.entries.getOrElse(modeSpinner.selectedItemPosition) { StructuredMode.JSON_OBJECT }.name)
-            .putInt(KEY_MAX_TOKENS, prefs.getInt(KEY_MAX_TOKENS, 2048))
+            .putInt(KEY_MAX_TOKENS, prefs.getInt(KEY_MAX_TOKENS, 4096))
             .apply()
         refreshConfigStatus()
         // 保存成功后自动拉取一次模型列表（可取消，失败不阻断保存）。
@@ -326,7 +333,7 @@ class ProbeActivity : ComponentActivity() {
             return
         }
         val config = ApiConfig(base, key, modelInput.text.toString().trim(),
-            savedMode(), prefs.getInt(KEY_MAX_TOKENS, 2048))
+            savedMode(), prefs.getInt(KEY_MAX_TOKENS, 4096))
         fetchModelsButton.isEnabled = false
         fetchModelsButton.text = "拉取中…"
         val call = ApiGeneration(config)

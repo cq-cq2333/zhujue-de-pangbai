@@ -213,7 +213,11 @@ private fun EmptyLibrary() {
         )
         Spacer(Modifier.height(24.dp))
         EntryButton(stringResource(R.string.entry_start_recording), filled = true) {
-            context.startActivity(Intent(context, RecordingActivity::class.java))
+            val first = RecordingGuide.consume(context)
+            context.startActivity(
+                Intent(context, RecordingActivity::class.java)
+                    .putExtra(RecordingActivity.EXTRA_GUIDE_START, first),
+            )
         }
         Spacer(Modifier.height(10.dp))
         EntryButton(stringResource(R.string.entry_write_note), filled = false) {

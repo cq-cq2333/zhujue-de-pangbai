@@ -23,6 +23,11 @@ class EmptyLibraryTest {
             store.close()
         }
         assumeTrue("真实库已有素材，跳过空页检查", empty)
+        // 全新首装会进新手引导而非空页（S11），空页检查只面向已完成引导的用户
+        val onboarded = context
+            .getSharedPreferences(OnboardingActivity.PREFS, android.content.Context.MODE_PRIVATE)
+            .getBoolean(OnboardingActivity.KEY_DONE, false)
+        assumeTrue("全新首装进入引导，跳过空页检查", onboarded)
         val device = UiDevice.getInstance(instrumentation)
         device.executeShellCommand("am start -W -n ${context.packageName}/.MainActivity")
         for (id in listOf(R.string.app_name, R.string.empty_title, R.string.empty_description)) {

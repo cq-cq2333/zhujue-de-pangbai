@@ -1,4 +1,4 @@
-﻿package cn.zhujuedepangbai.app
+package cn.zhujuedepangbai.app
 
 import cn.zhujuedepangbai.app.ui.AppTheme
 
@@ -22,7 +22,7 @@ object StylePresets {
     val all: List<StylePreset> = listOf(
         StylePreset(
             id = "xuanhuan",
-            theme = AppTheme.XUANHUAN,
+            theme = AppTheme.PAPER,
             name = "玄幻",
             genre = "修行世界",
             tone = "以宗门、灵力与机缘解释选择",

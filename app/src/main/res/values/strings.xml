@@ -91,6 +91,9 @@
     <string name="settings_configured">已配置</string>
     <string name="settings_not_configured">未配置（需要 Base URL、Key 与模型名）</string>
     <string name="settings_saved">已保存</string>
+    <string name="settings_onboarding_hint">本页由新手引导打开：填好 Key 保存后，返回引导继续。</string>
+    <string name="settings_onboarding_saved">已保存。点「返回引导」回到上一页，继续绑定声纹。</string>
+    <string name="settings_onboarding_back">返回引导</string>
     <string name="settings_testing">测试中…</string>
     <string name="settings_ok">端点与凭据可用</string>
     <string name="settings_failed">连接失败</string>

@@ -26,7 +26,8 @@ data class ApiConfig(
     val apiKey: String,
     val model: String,
     val structuredMode: StructuredMode = StructuredMode.JSON_OBJECT,
-    val maxTokens: Int = 2048,
+    // 长素材事件的正文易超 2048 被截断（finish_reason=length），提高到 4096
+    val maxTokens: Int = 4096,
 )
 
 /** One citation source handed to the model. */

@@ -10,9 +10,9 @@
 
 ## 应用截图
 
-| 首页 · 玄幻「青玉」 | 章节详情 |
+| 首页 · 玄幻「A2 纸墨」 | 章节详情 |
 | --- | --- |
-| ![首页](docs/redesign/accept-home.png) | ![详情](docs/redesign/accept-detail.png) |
+| ![首页](docs/redesign/day-xuanhuan.png) | ![详情](docs/redesign/day-detail.png) |
 
 | 新手完成后的记录引导 | 玛丽苏「糖霜」 |
 | --- | --- |
@@ -42,8 +42,8 @@
 
 ## 首版状态（2026-12-07）
 
-- 构建：`versionName 0.1.1` 的 debug / 朋友版 release APK；真机为小米 10（Android 10 / MIUI 11.0.25），语音模型 sherpa-onnx streaming zipformer zh-14M，声纹模型 3dspeaker eres2net（39.6 MB，已内置 assets，首次启动自动安装），生成端点 DeepSeek `deepseek-flash`。
-- 已实现：竖排时间轴首页（上过去下现在、章节名左右交错、标题入场动画、拖动收起底部入口、底部「现在/正在生成中」脉冲标记）与独立章节详情页；新手引导（绑定声纹 → 选体裁 → 生成「绑定过程」首章，完成后不再出现）；锁屏录音、本地转写与 SQLite 素材存储；主角声纹绑定与「主角/其他人」标注、手动改标；原音保留开关；事件与成章判定、手动成章、重要标记、拆分/合并；本地生成队列与去重、失败保留；正文自然分段；风格预设与版本切换；素材问答、出处点开、删除级联与在途结果丢弃；生成 API 六家服务商预设，只填 Key；声纹与语音模型已打进 APK，首次启动自动安装，引导里必须先配置 Key 才能继续；引导结束后首页提示点开「记录」，记录页提示点「开始记录」。首页/详情为 A2 对页旁白（月份分隔、朱砂印章、标题/摘句对页、朱砂录音钮）；七套文体各配主题（青玉/深渊/霓虹/鎏金/糖霜/墙角/窥视）与节点形状，记录/问问/设置维持纸墨。
+- 构建：`versionName 0.1.2` 的 debug / 朋友版 release APK；真机为小米 10（Android 10 / MIUI 11.0.25），语音模型 sherpa-onnx streaming zipformer zh-14M，声纹模型 3dspeaker eres2net（39.6 MB，已内置 assets，首次启动自动安装），生成端点 DeepSeek `deepseek-flash`。
+- 已实现：竖排时间轴首页（上过去下现在、章节名左右交错、标题入场动画、拖动收起底部入口、底部「现在/正在生成中」脉冲标记）与独立章节详情页；新手引导（绑定声纹 → 选体裁 → 生成「绑定过程」首章，完成后不再出现）；锁屏录音、本地转写与 SQLite 素材存储；主角声纹绑定与「主角/其他人」标注、手动改标；原音保留开关；事件与成章判定、手动成章、重要标记、拆分/合并；本地生成队列与去重、失败保留；正文自然分段；风格预设与版本切换；素材问答、出处点开、删除级联与在途结果丢弃；生成 API 六家服务商预设，只填 Key；声纹与语音模型已打进 APK，首次启动自动安装，引导里必须先配置 Key 才能继续；引导结束后首页提示点开「记录」，记录页提示点「开始记录」。首页/详情为 A2 对页旁白（月份分隔、朱砂印章、标题/摘句对页、朱砂录音钮）；玄幻默认 A2 纸墨；其余六套主题（深渊/霓虹/鎏金/糖霜/墙角/窥视）均为日间配色，另保留青玉浅色备选，节点形状随主题变化，记录/问问/设置维持纸墨。
 - 验证：干净构建成功，JVM 91 项、设备 15 项（14 通过、1 项按条件跳过）通过；debug APK 113.1 MB、朋友版 release APK 110.7 MB（arm64-v8a + x86_64），已在小米 10 安装并冒烟首页/详情/记录/问问/设置；各阶段记录见 [STAGE.md](./STAGE.md)。
 - 已知限制：真实人声从空数据的整段流程未复跑（各环节已单独验证）；耗电按产品决定永久不测；事件级检索、问答自动重试、空事件清理、在途时序注入未做真实注入；题材×口吻自由组合未做；声纹聚类在重叠、远场或音色接近时会错标，可手动改标；探针仍保留明文 Key 与 exported Activity（仅 debug）；视奸/玛丽苏/鼠鼠的文风真实成章未验收（缺云端 Key 与素材）。
 
@@ -51,14 +51,14 @@
 
 - 使用 JDK 21，将 `JAVA_HOME` 指向 JDK 根目录。本项目以 Java 17 为编译目标。不要用 IDE 注入的 JRE 25 充当 `JAVA_HOME`，Gradle 8.9 会报 `Unsupported class file major version 69`。Gradle 在 Windows 上使用系统代码页传递工作目录，Java 源码按 UTF-8 编译，支持在当前中文目录中运行测试；这依赖 `gradle.properties` 中的 `-Dfile.encoding=COMPAT` 与 `android.overridePathCheck=true`，不要改动。
 - 安装 Android SDK Platform 35、Build Tools 34.0.0 和 Platform-Tools。设置 `ANDROID_HOME` 为 SDK 根目录，并将其下的 `platform-tools` 加入 `PATH`。也可在 Android Studio 的 SDK Manager 中安装这些组件。
-- 工程自带 Gradle 8.9 Wrapper，使用 Android Gradle Plugin 8.7.3、Kotlin 2.1.10、Jetpack Compose（BOM 2024.12.01）。compileSdk / targetSdk 35，minSdk 26，versionName 0.1.1。首次构建需要联网下载依赖。
+- 工程自带 Gradle 8.9 Wrapper，使用 Android Gradle Plugin 8.7.3、Kotlin 2.1.10、Jetpack Compose（BOM 2024.12.01）。compileSdk / targetSdk 35，minSdk 26，versionName 0.1.2。首次构建需要联网下载依赖。
 - sherpa-onnx AAR 2.0.3 进入全部变体（本地转写），构建前置任务 `verifySherpaRuntime` 在 debug/release 都做 SHA-256 校验，不匹配即失败。
 - APK 只打包 `arm64-v8a` 与 `x86_64` 两种 ABI（真机与 x86_64 桌面模拟器）；debug 包约 58 MB，其中约 51 MB 是 sherpa-onnx 原生库。要在 32 位设备或 32 位模拟器镜像上运行，需在 `app/build.gradle.kts` 的 `ndk.abiFilters` 里补回 `armeabi-v7a` / `x86`。
 - 运行设备要求 Android 8.0（API 26）或以上。模拟器可在 Android Studio 的 Device Manager 中创建并启动；使用手机时，打开 USB 调试并在手机上授权这台电脑。S1 验收机为小米 14 Pro（Android 16）；S2 起改用小米 10（Android 10 / MIUI 11.0.25）调试与验收。
 
 ## 分享给朋友（朋友版）
 
-发送 `app/build/outputs/apk/release/app-release-friends.apk`（110.7 MB）即可，模型已内置，首次启动自动安装，不需要电脑或脚本。朋友需要：允许「安装未知来源应用」；首次启动等待模型准备；在引导里填自己的 API Key（只存本机）后才能继续。录音、转写、阅读在本地，生成与问答用各自的 Key。该包用 debug keystore 签名，仅适合自用分享；长期分发请换 release key。
+发送 `app/build/outputs/apk/release/app-release-friends.apk`（110.7 MB）即可，模型已内置，首次启动自动安装，不需要电脑或脚本。朋友需要：允许「安装未知来源应用」；首次启动等待模型准备；在引导里填自己的 API Key（只存本机）后才能继续。录音、转写、阅读在本地，生成与问答用各自的 Key。该包与 Release 资产用同一独立 release 签名，可覆盖安装保留数据；debug 内测包与该包签名不同，互相覆盖安装会失败（需先卸载，会清空本机数据）。
 
 ## 从仓库根目录运行
 
@@ -128,7 +128,7 @@ JVM 测试报告位于 `app/build/reports/tests/testDebugUnitTest/index.html`，
 - **结构化输出三态**：`JSON_SCHEMA` / `JSON_OBJECT`（默认）/ `OFF`。遇 400 且响应体提及 `response_format` 时，按 schema → object → off 逐级降级，最多两次重试（有界）。无论哪一态，system prompt 都内嵌 JSON 契约。
 - **SSE 解析**：标准一行一事件，行去除首尾空白后以 `data:` 开头才取其后内容为单一事件；容忍 `data:` 后有无空格，忽略空行与 `:` 心跳行。不再兼容「单行多事件」，避免模型正文含字面 `data:` 时被切碎静默丢字。流终止判定以 `[DONE]` 优先：收到 `[DONE]` 即无条件接受终止，不再要求 `finish_reason` 非空；未收到 `[DONE]` 时，`finish_reason` 为 `stop` 也接受（兼容部分局域网自建实现发完即关流）；`length` 仅在结构化字段完整时接受，不完整报「输出被截断，请重试或调高上限。」；其它非空 `finish_reason`（如 `content_filter`）报服务端终止错误并附具体 reason 值；既无 `[DONE]` 也无 `finish_reason` 才报生成中断。接受终止后仍照常执行 JSON 解析与字段/来源校验；「输出被截断」只用于 `length`，JSON 解析失败、字段缺失、sources 校验失败等报生成结果无效，不误报为截断。
 - **错误提示**：400 非降级路径的错误消息携带厂商错误体片段（前 200 字符）便于定位；UnknownHost / SSL / 连接超时等网络异常已在库层翻译为中文文案。
-- `max_tokens` 默认 2048。探针字段上限为 answer 300 / title 24 / excerpt 80 / body 800 字——这是探针验证口径，不是产品规则。
+- `max_tokens` 默认 4096（0.1.2 起；长素材事件正文超 2048 会被截断）。探针字段上限为 answer 300 / title 24 / excerpt 80 / body 800 字——这是探针验证口径，不是产品规则。
 - **连接测试**发一次极小非流式请求（`max_tokens=1`），只验端点可达与鉴权，不展示模型正文。测试结束后按钮恢复可用，支持换端点重测；测试可真正取消（持有客户端实例，取消与 onDestroy 时在独立线程调 `cancel()`）。
 - **模型发现**：客户端 `modelsUrl()` 复用 `chatUrl()` 得到 chat 端点后，仅把 path 末尾的 `/chat/completions` 替换为 `/models`，query 原样保留在末尾，绝不追加 `/v1`；`listModels()` 为阻塞式 GET（Bearer 鉴权、`Accept: application/json`，非流式），沿用既有连接/读取超时与 cancel 机制，解析响应 `data` 数组各项的 `id`，保持服务端顺序并去重，忽略缺失或非字符串 id 的项。探针在模型名输入框后新增「拉取模型」按钮与模型下拉 Spinner；**保存配置成功后**，若 Base URL 与 API Key 均非空，自动触发一次拉取。自动选中规则：当前模型名非空且在列表中则保持不变，否则选中列表第一项；选中值写回输入框与 SharedPreferences（`probe-api`），Spinner 手动选择同样写回输入框与 SharedPreferences，值相同则跳过以防回调风暴；输入框手填值不会反向选中 Spinner（无 TextWatcher），保存以输入框为准。拉取进行中按钮禁用并显示「拉取中…」；拉取失败仅在配置状态区显示中文原因，**不清空已有配置**，手填值仍可用。运行中没有手动取消按钮，取消入口只有 `onDestroy` 自动取消（与连接测试模式一致）。两端错误语义一致且均附 HTTP 状态码，仅位置与格式略异（脚本形如「HTTP 401：API Key 无效或无权限」）：401 / 403 → 客户端「API Key 无效或无权限（HTTP …）」；404、缺 `data` 字段、`data` 为空数组、全部项 id 非法 →「该端点未提供可用模型列表，请手动填写模型名。」；响应非 JSON / 解析失败 →「模型列表响应不是有效 JSON，无法解析。」；网络不可达 / 超时 / 连接拒绝 → 以「无法获取模型列表（网络不可达、超时或连接被拒绝」开头，后接具体原因。错误体透出前先经 `scrubKey()` 脱敏，`ModelsMessageException` 区分语义错误与网络故障；所有文案与返回内容均不含 API Key。
 - **Key 存储现状**：明文存于应用私有 SharedPreferences（文件 `probe-api`），属探针阶段临时方案；S3 迁入 main 时必须换成 Android Keystore 加密方案。
@@ -183,7 +183,7 @@ python .\scripts\s2_api.py device-state
 | [OnboardingActivity.kt](./app/src/main/java/cn/zhujuedepangbai/app/OnboardingActivity.kt) | 新手引导：绑声纹 → 后台保活提示 → 选体裁 → 生成「绑定过程」首章 |
 | [Paragraphs.kt](./app/src/main/java/cn/zhujuedepangbai/app/Paragraphs.kt) | 正文自然段补齐 |
 | [RecordingActivity.kt](./app/src/main/java/cn/zhujuedepangbai/app/RecordingActivity.kt) | 记录页：授权、开始/暂停、手记、未定稿恢复、原音保留开关与素材列表 |
-| [SettingsActivity.kt](./app/src/main/java/cn/zhujuedepangbai/app/SettingsActivity.kt) | 生成 API 设置：服务商预设、Base URL / Key / 模型名、保存与连接测试 |
+| [SettingsActivity.kt](./app/src/main/java/cn/zhujuedepangbai/app/SettingsActivity.kt) | 生成 API 设置：服务商预设、Base URL / Key / 模型名、保存与连接测试；引导来源气泡引导返回 |
 | [ApiProviders.kt](./app/src/main/java/cn/zhujuedepangbai/app/ApiProviders.kt) | 六家生成 API 服务商预设与自定义端点 |
 | [AskActivity.kt](./app/src/main/java/cn/zhujuedepangbai/app/AskActivity.kt) | 素材问答：按日期检索、回答与出处、可取消 |
 | [ApiSettings.kt](./app/src/main/java/cn/zhujuedepangbai/app/ApiSettings.kt) | API 配置存储，Key 使用 Android Keystore AES/GCM 加密 |
@@ -221,6 +221,8 @@ python .\scripts\s2_api.py device-state
 ## 许可证
 
 本仓库未附 LICENSE，默认保留所有权利。欢迎交流、提 issue 与反馈；如需复用、修改或再分发，请先联系作者。
+
+
 
 
 

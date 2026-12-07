@@ -1,6 +1,7 @@
 package cn.zhujuedepangbai.app
 
 import cn.zhujuedepangbai.app.ui.AppTheme
+import cn.zhujuedepangbai.app.ui.palette
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -30,7 +31,7 @@ class StylePresetTest {
         assertTrue(voyeur.prompt.contains("渴望"))
         assertTrue(voyeur.prompt.contains("占有"))
         assertTrue(voyeur.prompt.contains("你究竟在想什么"))
-        assertEquals(cn.zhujuedepangbai.app.ui.AppTheme.XUANHUAN, StylePresets.byId("xuanhuan").theme)
+        assertEquals(cn.zhujuedepangbai.app.ui.AppTheme.PAPER, StylePresets.byId("xuanhuan").theme)
     }
 
     @Test
@@ -56,7 +57,7 @@ class StylePresetTest {
     @Test
     fun everyPresetHasItsOwnTheme() {
         assertEquals(7, StylePresets.all.map { it.theme }.distinct().size)
-        assertEquals(cn.zhujuedepangbai.app.ui.AppTheme.XUANHUAN, StylePresets.byId("xuanhuan").theme)
+        assertEquals(cn.zhujuedepangbai.app.ui.AppTheme.PAPER, StylePresets.byId("xuanhuan").theme)
         assertEquals(cn.zhujuedepangbai.app.ui.AppTheme.CTHULHU, StylePresets.byId("cthulhu").theme)
         assertEquals(cn.zhujuedepangbai.app.ui.AppTheme.URBAN, StylePresets.byId("urban").theme)
         assertEquals(cn.zhujuedepangbai.app.ui.AppTheme.MEMOIR, StylePresets.byId("memoir").theme)
@@ -66,10 +67,17 @@ class StylePresetTest {
     }
 
     @Test
+    fun everyPresetUsesDayTheme() {
+        assertTrue(AppTheme.values().all { !it.palette().dark })
+        assertTrue(StylePresets.all.all { !it.theme.palette().dark })
+    }
+
+    @Test
     fun byIdReturnsRequestedPreset() {
         assertEquals("cthulhu", StylePresets.byId("cthulhu").id)
     }
 }
+
 
 
 

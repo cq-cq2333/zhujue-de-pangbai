@@ -59,52 +59,52 @@ val PaperPalette = NarratorPalette(
     dark = false,
 )
 
-/** 玄幻：青玉、鎏金、夜色。 */
+/** 玄幻：青玉、鎏金、白昼（备选；玄幻预设默认用 A2 纸墨）。 */
 val XuanhuanPalette = NarratorPalette(
-    paper = Color(0xFF0F1713),
-    surface = Color(0xFF17221C),
-    ink = Color(0xFFEDE7D6),
-    secondary = Color(0xFFA9B8A8),
-    muted = Color(0xFF83947F),
-    rule = Color(0xFF2B3B31),
-    accent = Color(0xFFC9A45A),
-    accentSoft = Color(0xFF2E2718),
-    indigo = Color(0xFF7FA9A2),
-    indigoSoft = Color(0xFF162A27),
+    paper = Color(0xFFF1F5EE),
+    surface = Color(0xFFFAFCF7),
+    ink = Color(0xFF1C2A22),
+    secondary = Color(0xFF5C6E62),
+    muted = Color(0xFF5E7063),
+    rule = Color(0xFFD6E0D3),
+    accent = Color(0xFF8A6B2F),
+    accentSoft = Color(0xFFEFE6D1),
+    indigo = Color(0xFF3F6B5E),
+    indigoSoft = Color(0xFFE1EDE8),
     node = NodeStyle.DIAMOND,
-    dark = true,
+    dark = false,
 )
 
-/** 克苏鲁：深海、病绿、看不见的东西。 */
+/** 克苏鲁：浅海、苔绿、白昼。 */
 val CthulhuPalette = NarratorPalette(
-    paper = Color(0xFF070C0C),
-    surface = Color(0xFF0E1514),
-    ink = Color(0xFFDCE6DF),
-    secondary = Color(0xFF9AAFA7),
-    muted = Color(0xFF71847D),
-    rule = Color(0xFF1D2B28),
-    accent = Color(0xFFA6C24A),
-    accentSoft = Color(0xFF1C2712),
-    indigo = Color(0xFF5D8F8B),
-    indigoSoft = Color(0xFF10211F),
+    paper = Color(0xFFEEF3F1),
+    surface = Color(0xFFF8FBF9),
+    ink = Color(0xFF16211F),
+    secondary = Color(0xFF4F6660),
+    muted = Color(0xFF5C6F68),
+    rule = Color(0xFFD2DEDA),
+    accent = Color(0xFF4F6B2F),
+    accentSoft = Color(0xFFE4ECD5),
+    indigo = Color(0xFF2F5F5A),
+    indigoSoft = Color(0xFFDDEBE7),
     node = NodeStyle.SPIRAL,
-    dark = true,
+    dark = false,
 )
 
-/** 都市异能：霓虹、电流、夜行。 */
+/** 都市异能：冷纸、电光青、白昼。 */
 val UrbanPalette = NarratorPalette(
-    paper = Color(0xFF080D16),
-    surface = Color(0xFF101827),
-    ink = Color(0xFFE8EFF9),
-    secondary = Color(0xFFA2B2C9),
-    muted = Color(0xFF71819A),
-    rule = Color(0xFF1D2A40),
-    accent = Color(0xFF3BD4FF),
-    accentSoft = Color(0xFF0C2630),
-    indigo = Color(0xFFC05CFF),
-    indigoSoft = Color(0xFF241232),
+    paper = Color(0xFFF1F5FA),
+    surface = Color(0xFFFBFDFF),
+    ink = Color(0xFF121A28),
+    secondary = Color(0xFF53657D),
+    muted = Color(0xFF5F7088),
+    rule = Color(0xFFD6DFEB),
+    accent = Color(0xFF0A6E8A),
+    accentSoft = Color(0xFFDDEFF5),
+    indigo = Color(0xFF7A3FA8),
+    indigoSoft = Color(0xFFEFE5F9),
     node = NodeStyle.BOLT,
-    dark = true,
+    dark = false,
 )
 
 /** 名人自传：旧纸、鎏金、奖章。 */
@@ -115,7 +115,7 @@ val MemoirPalette = NarratorPalette(
     secondary = Color(0xFF6E5B45),
     muted = Color(0xFF8B7760),
     rule = Color(0xFFDCCDB4),
-    accent = Color(0xFFA67C2E),
+    accent = Color(0xFF8A6420),
     accentSoft = Color(0xFFEFE2C8),
     indigo = Color(0xFF4A5B66),
     indigoSoft = Color(0xFFE3E9EB),
@@ -123,7 +123,7 @@ val MemoirPalette = NarratorPalette(
     dark = false,
 )
 
-/** 玛丽苏：糖霜、奶油、闪片。 */
+/** 玛丽苏：糖霜、奶油、白昼。 */
 val FavoritePalette = NarratorPalette(
     paper = Color(0xFFFFF5F7),
     surface = Color(0xFFFFFFFF),
@@ -131,7 +131,7 @@ val FavoritePalette = NarratorPalette(
     secondary = Color(0xFF8A6472),
     muted = Color(0xFFA98C97),
     rule = Color(0xFFF0D8DF),
-    accent = Color(0xFFE05C8C),
+    accent = Color(0xFFC13A67),
     accentSoft = Color(0xFFFBE3EC),
     indigo = Color(0xFF8E7CC3),
     indigoSoft = Color(0xFFEFE9FB),
@@ -145,7 +145,7 @@ val RatPalette = NarratorPalette(
     surface = Color(0xFFF7F2E8),
     ink = Color(0xFF2A2721),
     secondary = Color(0xFF6E6456),
-    muted = Color(0xFF8C8272),
+    muted = Color(0xFF6B6154),
     rule = Color(0xFFD5CBB9),
     accent = Color(0xFF6B5A3E),
     accentSoft = Color(0xFFE0D6C4),
@@ -155,20 +155,20 @@ val RatPalette = NarratorPalette(
     dark = false,
 )
 
-/** 视奸：黑、骨白、余烬橙、眼睛。 */
+/** 视奸：骨白、余烬橙、眼睛（白昼版）。 */
 val VoyeurPalette = NarratorPalette(
-    paper = Color(0xFF0A0A0B),
-    surface = Color(0xFF141416),
-    ink = Color(0xFFEDE6DA),
-    secondary = Color(0xFFA79D90),
-    muted = Color(0xFF7C7368),
-    rule = Color(0xFF2C2C30),
-    accent = Color(0xFFD9481F),
-    accentSoft = Color(0xFF2A1612),
-    indigo = Color(0xFF8FA6B2),
-    indigoSoft = Color(0xFF1B2429),
+    paper = Color(0xFFF2ECE1),
+    surface = Color(0xFFFBF7EF),
+    ink = Color(0xFF1A1715),
+    secondary = Color(0xFF635A50),
+    muted = Color(0xFF6E6357),
+    rule = Color(0xFFDDD1BF),
+    accent = Color(0xFFA8391A),
+    accentSoft = Color(0xFFF3DFD5),
+    indigo = Color(0xFF5C6B70),
+    indigoSoft = Color(0xFFE5EBEC),
     node = NodeStyle.EYE,
-    dark = true,
+    dark = false,
 )
 
 fun AppTheme.palette(): NarratorPalette = when (this) {

@@ -171,7 +171,12 @@ private fun RecordingScreen(autoStart: Boolean = false, noteInitiallyOpen: Boole
                 ),
             )
             Spacer(Modifier.fillMaxWidth().height(1.dp).background(colorResource(R.color.rule)))
-            if (showGuide && entries.isEmpty() && !state.active) {
+            if (RecordingPolicy.firstRecordBanner(
+                    showGuide,
+                    state.active,
+                    entries.any { it.kind == "transcript" || it.kind == "draft" },
+                )
+            ) {
                 BasicText(
                     text = "点下面的「开始记录」，说今天发生的事。",
                     modifier = Modifier

@@ -28,7 +28,7 @@ import time
 from urllib.parse import urlsplit, urlunsplit
 
 
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 APP = "cn.zhujuedepangbai.app"
 ASR_FILES = [
     "encoder-epoch-99-avg-1.int8.onnx",
@@ -38,7 +38,7 @@ ASR_FILES = [
 ]
 CONNECT_TIMEOUT = 10
 READ_TIMEOUT = 120
-DEFAULT_MAX_TOKENS = 2048
+DEFAULT_MAX_TOKENS = 4096
 MODES = ("json_schema", "json_object", "off")
 WRONG_KEY = "sk-invalid-smoke-probe-not-a-real-key"
 
