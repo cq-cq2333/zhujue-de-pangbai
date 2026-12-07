@@ -1,0 +1,13 @@
+<resources>
+    <color name="paper">#1B1A16</color>
+    <color name="surface">#24221D</color>
+    <color name="ink">#F2EDE1</color>
+    <color name="secondary_ink">#C7BFAF</color>
+    <color name="muted_ink">#A79C8A</color>
+    <color name="rule">#3E3B33</color>
+    <color name="accent">#D07A62</color>
+    <color name="accent_soft">#3A2823</color>
+    <color name="indigo">#9DB6C2</color>
+    <color name="indigo_soft">#223037</color>
+    <color name="book_cover">#AC7563</color>
+</resources>

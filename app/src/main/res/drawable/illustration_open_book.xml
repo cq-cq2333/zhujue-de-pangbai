@@ -1,0 +1,23 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="128dp"
+    android:height="90dp"
+    android:viewportWidth="128"
+    android:viewportHeight="90">
+    <path
+        android:fillColor="@color/book_cover"
+        android:pathData="M4,15 Q34,8 63,23 Q94,8 124,15 L124,73 Q96,68 64,83 Q34,68 4,73 Z" />
+    <path
+        android:fillColor="@color/page_edge"
+        android:pathData="M8,13 Q35,6 64,20 Q92,6 120,13 L120,69 Q90,65 64,78 Q35,65 8,69 Z" />
+    <path
+        android:fillColor="@color/page"
+        android:pathData="M11,9 Q39,5 64,20 Q87,5 117,9 L117,64 Q87,63 64,76 Q38,63 11,64 Z" />
+    <path
+        android:pathData="M64,21 L64,75 M19,23 Q38,22 54,30 M19,31 Q37,30 51,37 M74,31 Q87,24 105,23 M74,39 Q85,33 97,32"
+        android:strokeColor="@color/page_edge"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.5" />
+    <path
+        android:fillColor="@color/bookmark"
+        android:pathData="M91,10 Q95,9 99,9 L99,47 L95,43 L91,49 Z" />
+</vector>

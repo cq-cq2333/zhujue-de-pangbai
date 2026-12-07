@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug-only probe policy: allow cleartext so LAN http endpoints (e.g. Ollama
+     at http://192.168.x.x:11434) work. network-security-config cannot wildcard
+     IPs or subnets, so the base config is relaxed here. Main keeps its own policy. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>
