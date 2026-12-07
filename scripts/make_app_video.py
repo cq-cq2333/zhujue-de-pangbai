@@ -206,7 +206,7 @@ def frame(t: float) -> Image.Image:
         b.tracked(d, 90, 140, "02 / 记录", b.font(b.DENG, 18), b.GOLD, 6, a)
         d.line([(90, 196), (990, 196)], fill=b.RULE + (a,), width=1)
         b.phone(img, record_screen(t), 150, 250)
-        b.subtitle(img, t, 10.6, 14.2, "点开记录，说你今天遇到的事。")
+        b.subtitle(img, t, 10.6, 14.2, "你正常生活，App 在后台录制你的一天。")
         b.subtitle(img, t, 14.4, 17.6, "转写在本机完成，声音不出手机。")
         return img.convert("RGB")
 
@@ -217,7 +217,7 @@ def frame(t: float) -> Image.Image:
         b.tracked(d, 90, 140, "03 / 成章", b.font(b.DENG, 18), b.GOLD, 6, a)
         d.line([(90, 196), (990, 196)], fill=b.RULE + (a,), width=1)
         b.phone(img, detail_screen() if t >= 21.5 else home_screen(), 150, 250)
-        b.subtitle(img, t, 18.6, 25.6, "值得记住的事，会被攒成一篇。")
+        b.subtitle(img, t, 18.6, 21.2, "值得记住的事，会被攒成一篇。")
         b.subtitle(img, t, 21.6, 25.6, "主角是你，叙述者是另一个人。")
         return img.convert("RGB")
 
@@ -309,6 +309,7 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
 
 
 
