@@ -1,6 +1,8 @@
 package cn.zhujuedepangbai.app
 
+import android.app.DatePickerDialog
 import android.content.Intent
+import android.widget.Toast
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -40,6 +42,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
@@ -47,6 +50,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -55,6 +59,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -69,6 +74,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import cn.zhujuedepangbai.app.ui.AppTheme
 import cn.zhujuedepangbai.app.ui.NarratorColors
 import cn.zhujuedepangbai.app.ui.NodeStyle
@@ -76,10 +82,12 @@ import cn.zhujuedepangbai.app.ui.palette
 import cn.zhujuedepangbai.app.ui.NarratorType
 import cn.zhujuedepangbai.app.ui.ProvideNarratorTheme
 import java.time.OffsetDateTime
+import java.time.LocalDate
 import java.time.YearMonth
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     private var appliedTheme: AppTheme? = null
@@ -293,6 +301,44 @@ private fun TimelineLibrary(stories: List<Story>) {
         }
     }
 
+    val scope = rememberCoroutineScope()
+    var showDatePicker by remember { mutableStateOf(false) }
+    var pickerMonth by remember { mutableStateOf(YearMonth.now()) }
+    var pickerDay by remember { mutableStateOf<LocalDate?>(LocalDate.now()) }
+    var highlightedStory by remember { mutableStateOf<String?>(null) }
+
+    val jumpToDay: (LocalDate) -> Unit = { selected ->
+        val target = TimelineJump.targetIndex(live.value, selected)
+        if (target >= 0) {
+            val story = live.value[target]
+            val lazyIndex = timeline.indexOfFirst {
+                it is TimelineItem.Chapter && it.story.id == story.id
+            }
+            if (lazyIndex >= 0) {
+                scope.launch { listState.scrollToItem(lazyIndex + 1) }
+            }
+            highlightedStory = story.id
+            val exact = TimelineJump.contains(story, selected)
+            Toast.makeText(
+                context,
+                if (exact) "已跳到「${story.title}」" else "那天没有章节，已跳到最近一篇",
+                Toast.LENGTH_SHORT,
+            ).show()
+        }
+    }
+
+    LaunchedEffect(highlightedStory) {
+        val id = highlightedStory ?: return@LaunchedEffect
+        delay(2200)
+        if (highlightedStory == id) highlightedStory = null
+    }
+
+    val openDatePicker: () -> Unit = {
+        pickerMonth = YearMonth.now()
+        pickerDay = LocalDate.now()
+        showDatePicker = true
+    }
+
     Box(Modifier.fillMaxSize().safeDrawingPadding()) {
         LazyColumn(
             state = listState,
@@ -319,13 +365,15 @@ private fun TimelineLibrary(stories: List<Story>) {
             }
             items(timeline, key = { it.key }) { item ->
                 when (item) {
-                    is TimelineItem.Month -> MonthDivider(item.label)
+                    is TimelineItem.Month -> MonthDivider(item.label, onClick = openDatePicker)
                     is TimelineItem.Chapter -> TimelineRow(
                         story = item.story,
                         index = item.index,
                         unread = item.story.unread && item.story.id !in readIds,
                         dateLabel = TimelineCopy.axisDate(item.story.eventStart, item.story.eventEnd),
                         leftSide = item.index % 2 == 0,
+                        highlighted = highlightedStory == item.story.id,
+                        onDateClick = openDatePicker,
                         onOpen = {
                             progress.markShown(item.story.id)
                             readIds = readIds + item.story.id
@@ -372,15 +420,30 @@ private fun TimelineLibrary(stories: List<Story>) {
             )
         }
     }
+
+    if (showDatePicker) {
+        NarratorDatePickerDialog(
+            month = pickerMonth,
+            selected = pickerDay,
+            onMonthChange = { pickerMonth = it },
+            onSelect = { pickerDay = it },
+            onConfirm = {
+                showDatePicker = false
+                jumpToDay(pickerDay ?: LocalDate.now())
+            },
+            onDismiss = { showDatePicker = false },
+        )
+    }
 }
 
 @Composable
-private fun MonthDivider(label: String) {
+private fun MonthDivider(label: String, onClick: () -> Unit) {
     val rule = NarratorColors.current.rule
     val accent = NarratorColors.current.accent
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .clickable(onClick = onClick)
             .padding(top = 20.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -395,22 +458,144 @@ private fun MonthDivider(label: String) {
 }
 
 @Composable
+private fun NarratorDatePickerDialog(
+    month: YearMonth,
+    selected: LocalDate?,
+    onMonthChange: (YearMonth) -> Unit,
+    onSelect: (LocalDate) -> Unit,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val palette = NarratorColors.current
+    Dialog(onDismissRequest = onDismiss) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(palette.paper, RoundedCornerShape(18.dp))
+                .padding(20.dp),
+        ) {
+            BasicText(
+                text = "跳到某一天",
+                style = NarratorType.label.copy(color = palette.accent, letterSpacing = 3.sp),
+            )
+            Spacer(Modifier.height(12.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                BasicText(
+                    text = "‹",
+                    modifier = Modifier
+                        .clickable { onMonthChange(month.minusMonths(1)) }
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                    style = NarratorType.title.copy(color = palette.ink),
+                )
+                Spacer(Modifier.weight(1f))
+                BasicText(
+                    text = "${month.year}年${month.monthValue}月",
+                    style = NarratorType.body.copy(color = palette.ink, letterSpacing = 1.sp),
+                )
+                Spacer(Modifier.weight(1f))
+                BasicText(
+                    text = "›",
+                    modifier = Modifier
+                        .clickable { onMonthChange(month.plusMonths(1)) }
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                    style = NarratorType.title.copy(color = palette.ink),
+                )
+            }
+            Spacer(Modifier.height(8.dp))
+            Row(Modifier.fillMaxWidth()) {
+                listOf("日", "一", "二", "三", "四", "五", "六").forEach { label ->
+                    BasicText(
+                        text = label,
+                        modifier = Modifier.weight(1f),
+                        style = NarratorType.meta.copy(color = palette.muted, textAlign = TextAlign.Center),
+                    )
+                }
+            }
+            Spacer(Modifier.height(4.dp))
+            val firstOffset = month.atDay(1).dayOfWeek.value % 7
+            val cells: List<Int?> = List(firstOffset) { null } + (1..month.lengthOfMonth()).toList()
+            cells.chunked(7).forEach { week ->
+                Row(Modifier.fillMaxWidth().height(40.dp)) {
+                    week.forEach { day ->
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(40.dp)
+                                .clickable(enabled = day != null) {
+                                    if (day != null) onSelect(month.atDay(day))
+                                },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            if (day != null) {
+                                val date = month.atDay(day)
+                                val chosen = date == selected
+                                Box(
+                                    modifier = Modifier
+                                        .size(32.dp)
+                                        .background(if (chosen) palette.accent else Color.Transparent, CircleShape),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    BasicText(
+                                        text = day.toString(),
+                                        style = NarratorType.body.copy(
+                                            color = if (chosen) palette.paper else palette.ink,
+                                            fontSize = 15.sp,
+                                        ),
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    repeat(7 - week.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Spacer(Modifier.weight(1f))
+                BasicText(
+                    text = "取消",
+                    modifier = Modifier
+                        .clickable(onClick = onDismiss)
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                    style = NarratorType.body.copy(color = palette.muted),
+                )
+                Spacer(Modifier.width(8.dp))
+                BasicText(
+                    text = "跳到那天",
+                    modifier = Modifier
+                        .background(palette.accent, RoundedCornerShape(8.dp))
+                        .clickable(onClick = onConfirm)
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    style = NarratorType.body.copy(color = palette.paper),
+                )
+            }
+        }
+    }
+}
+
+@Composable
 private fun TimelineRow(
     story: Story,
     index: Int,
     unread: Boolean,
     dateLabel: String,
     leftSide: Boolean,
+    highlighted: Boolean,
     onOpen: () -> Unit,
+    onDateClick: () -> Unit,
 ) {
     val ink = NarratorColors.current.ink
     val rule = NarratorColors.current.rule
     val paper = NarratorColors.current.paper
     val accent = NarratorColors.current.accent
+    val accentSoft = NarratorColors.current.accentSoft
     val node = NarratorColors.current.node
     Column(Modifier.fillMaxWidth()) {
         Box(
-            modifier = Modifier.fillMaxWidth().height(24.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(32.dp)
+                .clickable(onClick = onDateClick),
             contentAlignment = Alignment.Center,
         ) {
             BasicText(
@@ -526,6 +711,10 @@ private fun TimelineRow(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .background(
+                        if (highlighted) accentSoft else Color.Transparent,
+                        RoundedCornerShape(10.dp),
+                    )
                     .clickable(onClick = onOpen)
                     .padding(top = 8.dp, bottom = 30.dp),
             ) {
@@ -789,6 +978,14 @@ private fun EntryButton(text: String, filled: Boolean, onClick: () -> Unit) {
         )
     }
 }
+
+
+
+
+
+
+
+
 
 
 

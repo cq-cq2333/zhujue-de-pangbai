@@ -1,4 +1,4 @@
-﻿package cn.zhujuedepangbai.app
+package cn.zhujuedepangbai.app
 
 import cn.zhujuedepangbai.app.ui.AppTheme
 import cn.zhujuedepangbai.app.ui.palette
@@ -70,6 +70,12 @@ class StylePresetTest {
     fun everyPresetUsesDayTheme() {
         assertTrue(AppTheme.values().all { !it.palette().dark })
         assertTrue(StylePresets.all.all { !it.theme.palette().dark })
+    }
+
+    @Test
+    fun everyPresetHasNightVariant() {
+        assertTrue(AppTheme.values().all { it.palette(night = true).dark })
+        assertTrue(StylePresets.all.all { it.theme.palette(night = true).dark })
     }
 
     @Test

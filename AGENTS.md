@@ -8,7 +8,7 @@
 
 ## Project Structure
 
-单模块 Android 工程，包名 `cn.zhujuedepangbai.app`，versionName `0.1.3`。真实目录与各源集职责：
+单模块 Android 工程，包名 `cn.zhujuedepangbai.app`，versionName `0.1.4`。真实目录与各源集职责：
 
 ```
 app/src/main/java/cn/zhujuedepangbai/app/MainActivity.kt   Compose 首页：标题入场动画、竖排时间轴（上过去下现在、章节名左右交错）、底部记录/问问/设置拖动时收起；点章节名进详情
@@ -33,6 +33,7 @@ app/src/main/java/cn/zhujuedepangbai/app/RecordingPolicy.kt 录音策略：存�
 app/src/main/java/cn/zhujuedepangbai/app/ChapterPolicy.kt 成章判定：转折词识别与进展去重键（纯逻辑，可单测）
 app/src/main/java/cn/zhujuedepangbai/app/ChapterQueue.kt 本地章节队列：pending/failed → 云端生成 → done，失败保留重试
 app/src/main/java/cn/zhujuedepangbai/app/ChapterLibrary.kt 已生成章节的阅读数据源
+app/src/main/java/cn/zhujuedepangbai/app/TimelineJump.kt 时间轴日期跳转：范围内优先，否则之后最近一篇
 app/src/main/java/cn/zhujuedepangbai/app/StylePreset.kt 七个写作方向：题材、口吻、样章与叙事约束
 app/src/main/java/cn/zhujuedepangbai/app/StyleSettings.kt 默认风格预设的存储
 app/src/main/java/cn/zhujuedepangbai/app/capture/CaptureService.kt 麦克风前台服务，16kHz 单声道 PCM16，StateFlow 状态与首字/积压指标，定稿写库
@@ -60,6 +61,7 @@ app/src/testDebug/java/.../RecordingPolicyTest.kt          存储阈值单测（
 app/src/testDebug/java/.../ChapterPolicyTest.kt            成章判定与去重键单测（5 项）
 app/src/testDebug/java/.../StylePresetTest.kt              风格预设单测（9 项）
 app/src/testDebug/java/.../TimelineCopyTest.kt             时间轴文案单测（3 项）
+app/src/testDebug/java/.../TimelineJumpTest.kt             日期跳转单测（5 项）
 app/src/testDebug/java/.../ApiProvidersTest.kt            服务商预设单测（3 项）
 app/src/testDebug/java/.../SpeakerLabelerTest.kt          说话人判定与聚类单测（3 项）
 app/src/testDebug/java/.../ParagraphsTest.kt              正文分段单测（3 项）
@@ -102,7 +104,7 @@ Kotlin 采用官方风格（`gradle.properties` 已设 `kotlin.code.style=offici
 测试框架为 JUnit4，命名沿用现有风格：描述性 camelCase 完整句（如 `streamingUpdatesAccumulateFullTextAndDoneTerminatesTheStream`）。
 
 - **JVM 素材测试**在 `app/src/test`：`SourceFixturesTest.java` 核对素材原文、来源 ID 与起止时间（3 项）。
-- **生成客户端单测**在 `app/src/testDebug`：`ApiGenerationTest.kt`（49 项；testDebugUnitTest 合计 96 项，含素材 3 项、章节解析 6 项、阅读会话 7 项、存储策略 5 项、成章判定 5 项、风格预设 9 项、服务商预设 3 项、说话人判定 3 项、正文分段 3 项与时间轴文案 3 项；testReleaseUnitTest 仅素材测试 3 项，`compileReleaseUnitTestKotlin` 为 NO-SOURCE）。放 testDebug 而非 test 是因为被测类在 debug 源集，放 test 会导致 release 变体的单测编译找不到 debug 源集类。SSE 桩用纯 `java.net.ServerSocket` 手写，**零第三方测试依赖（`org.json:json` 除外）、仓库内无任何二进制桩**；新增测试请保持这一约束。覆盖点包括：非 `/v1` 厂商前缀与端口、query 的 URL 规范化，正文含字面 `data:` 不丢字，分块 write 切半行与 UTF-8 多字节边界，完整两级降级链，字符串内花括号与转义引号，有 stop 无 `[DONE]`，库层网络异常翻译；模型发现新增覆盖点：modelsUrl 12 组派生（厂商前缀 / 端口 / 完整 chat 路径 / 空 path / query）、GET 请求行与 Bearer / Accept 头、服务端顺序与去重、非法 id 忽略、空 / 缺 data 的手填兜底文案、404 兜底文案、非 JSON 文案、401 / 403 鉴权文案、连接拒绝 IOException、未知主机库层翻译、假 key 不泄露（含厂商回显脱敏）、取消抛 CancellationException、无模型名也可拉取但需端点与 Key。
+- **生成客户端单测**在 `app/src/testDebug`：`ApiGenerationTest.kt`（49 项；testDebugUnitTest 合计 101 项，含素材 3 项、章节解析 6 项、阅读会话 7 项、存储策略 5 项、成章判定 5 项、风格预设 9 项、服务商预设 3 项、说话人判定 3 项、正文分段 3 项、时间轴文案 3 项与日期跳转 5 项；testReleaseUnitTest 仅素材测试 3 项，`compileReleaseUnitTestKotlin` 为 NO-SOURCE）。放 testDebug 而非 test 是因为被测类在 debug 源集，放 test 会导致 release 变体的单测编译找不到 debug 源集类。SSE 桩用纯 `java.net.ServerSocket` 手写，**零第三方测试依赖（`org.json:json` 除外）、仓库内无任何二进制桩**；新增测试请保持这一约束。覆盖点包括：非 `/v1` 厂商前缀与端口、query 的 URL 规范化，正文含字面 `data:` 不丢字，分块 write 切半行与 UTF-8 多字节边界，完整两级降级链，字符串内花括号与转义引号，有 stop 无 `[DONE]`，库层网络异常翻译；模型发现新增覆盖点：modelsUrl 12 组派生（厂商前缀 / 端口 / 完整 chat 路径 / 空 path / query）、GET 请求行与 Bearer / Accept 头、服务端顺序与去重、非法 id 忽略、空 / 缺 data 的手填兜底文案、404 兜底文案、非 JSON 文案、401 / 403 鉴权文案、连接拒绝 IOException、未知主机库层翻译、假 key 不泄露（含厂商回显脱敏）、取消抛 CancellationException、无模型名也可拉取但需端点与 Key。
 - **章节解析单测**在 `app/src/testDebug`：`StoryParserTest.kt`（6 项），覆盖事件结束时间排序、同日稳定 ID 定序、跨天与单日日期文案、空数组、缺省 unread。
 - **阅读会话单测**在 `app/src/testDebug`：`ReadingSessionTest.kt`（7 项），覆盖未读优先取最近成章、无未读时恢复上次位置、无进度取末篇、已读不再算未读、空库、同日多篇带时间刻度、跨天日期区间。
 - **存储策略单测**在 `app/src/testDebug`：`RecordingPolicyTest.kt`（5 项），覆盖 50 MB 存储阈值边界与首进横幅判定（引导进入且无录音素材才显示）。
@@ -144,6 +146,8 @@ Kotlin 采用官方风格（`gradle.properties` 已设 `kotlin.code.style=offici
 3. 生成客户端与 Key 存储已迁入 main（`ApiSettings` 用 Android Keystore AES/GCM）；探针仍以明文存于 `probe-api`，删除探针时一并清理。
 
 明文放行仅限 debug 的 network-security base-config，main 保持禁明文；接局域网 http 端点存在明文传输风险，文档与界面须如实说明。
+
+
 
 
 
